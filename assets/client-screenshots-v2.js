@@ -1,0 +1,1386 @@
+//#region \0rolldown/runtime.js
+var e = Object.defineProperty, t = Object.getOwnPropertyDescriptor, n = Object.getOwnPropertyNames, r = Object.prototype.hasOwnProperty, i = (e, t) => () => (e && (t = e(e = 0)), t), a = (e, t) => () => (t || (e((t = { exports: {} }).exports, t), e = null), t.exports), o = (t, n) => {
+	let r = {};
+	for (var i in t) e(r, i, {
+		get: t[i],
+		enumerable: !0
+	});
+	return n || e(r, Symbol.toStringTag, { value: "Module" }), r;
+}, s = (i, a, o, s) => {
+	if (a && typeof a == "object" || typeof a == "function") for (var c = n(a), l = 0, u = c.length, d; l < u; l++) d = c[l], !r.call(i, d) && d !== o && e(i, d, {
+		get: ((e) => a[e]).bind(null, d),
+		enumerable: !(s = t(a, d)) || s.enumerable
+	});
+	return i;
+}, c = (t) => r.call(t, "module.exports") ? t["module.exports"] : s(e({}, "__esModule", { value: !0 }), t), l = /* @__PURE__ */ ((e) => typeof require < "u" ? require : typeof Proxy < "u" ? new Proxy(e, { get: (e, t) => (typeof require < "u" ? require : e)[t] }) : e)(function(e) {
+	if (typeof require < "u") return require.apply(this, arguments);
+	throw Error("Calling `require` for \"" + e + "\" in an environment that doesn't expose the `require` function. See https://rolldown.rs/in-depth/bundling-cjs#require-external-modules for more details.");
+}), u = /* @__PURE__ */ a(((e, t) => {
+	var n = function(e) {
+		var t = Object.prototype, n = t.hasOwnProperty, r = Object.defineProperty || function(e, t, n) {
+			e[t] = n.value;
+		}, i, a = typeof Symbol == "function" ? Symbol : {}, o = a.iterator || "@@iterator", s = a.asyncIterator || "@@asyncIterator", c = a.toStringTag || "@@toStringTag";
+		function l(e, t, n) {
+			return Object.defineProperty(e, t, {
+				value: n,
+				enumerable: !0,
+				configurable: !0,
+				writable: !0
+			}), e[t];
+		}
+		try {
+			l({}, "");
+		} catch {
+			l = function(e, t, n) {
+				return e[t] = n;
+			};
+		}
+		function u(e, t, n, i) {
+			var a = t && t.prototype instanceof _ ? t : _, o = Object.create(a.prototype);
+			return r(o, "_invoke", { value: E(e, n, new A(i || [])) }), o;
+		}
+		e.wrap = u;
+		function d(e, t, n) {
+			try {
+				return {
+					type: "normal",
+					arg: e.call(t, n)
+				};
+			} catch (e) {
+				return {
+					type: "throw",
+					arg: e
+				};
+			}
+		}
+		var f = "suspendedStart", p = "suspendedYield", m = "executing", h = "completed", g = {};
+		function _() {}
+		function v() {}
+		function y() {}
+		var b = {};
+		l(b, o, function() {
+			return this;
+		});
+		var x = Object.getPrototypeOf, S = x && x(x(j([])));
+		S && S !== t && n.call(S, o) && (b = S);
+		var C = y.prototype = _.prototype = Object.create(b);
+		v.prototype = y, r(C, "constructor", {
+			value: y,
+			configurable: !0
+		}), r(y, "constructor", {
+			value: v,
+			configurable: !0
+		}), v.displayName = l(y, c, "GeneratorFunction");
+		function w(e) {
+			[
+				"next",
+				"throw",
+				"return"
+			].forEach(function(t) {
+				l(e, t, function(e) {
+					return this._invoke(t, e);
+				});
+			});
+		}
+		e.isGeneratorFunction = function(e) {
+			var t = typeof e == "function" && e.constructor;
+			return t ? t === v || (t.displayName || t.name) === "GeneratorFunction" : !1;
+		}, e.mark = function(e) {
+			return Object.setPrototypeOf ? Object.setPrototypeOf(e, y) : (e.__proto__ = y, l(e, c, "GeneratorFunction")), e.prototype = Object.create(C), e;
+		}, e.awrap = function(e) {
+			return { __await: e };
+		};
+		function T(e, t) {
+			function i(r, a, o, s) {
+				var c = d(e[r], e, a);
+				if (c.type === "throw") s(c.arg);
+				else {
+					var l = c.arg, u = l.value;
+					return u && typeof u == "object" && n.call(u, "__await") ? t.resolve(u.__await).then(function(e) {
+						i("next", e, o, s);
+					}, function(e) {
+						i("throw", e, o, s);
+					}) : t.resolve(u).then(function(e) {
+						l.value = e, o(l);
+					}, function(e) {
+						return i("throw", e, o, s);
+					});
+				}
+			}
+			var a;
+			function o(e, n) {
+				function r() {
+					return new t(function(t, r) {
+						i(e, n, t, r);
+					});
+				}
+				return a = a ? a.then(r, r) : r();
+			}
+			r(this, "_invoke", { value: o });
+		}
+		w(T.prototype), l(T.prototype, s, function() {
+			return this;
+		}), e.AsyncIterator = T, e.async = function(t, n, r, i, a) {
+			a === void 0 && (a = Promise);
+			var o = new T(u(t, n, r, i), a);
+			return e.isGeneratorFunction(n) ? o : o.next().then(function(e) {
+				return e.done ? e.value : o.next();
+			});
+		};
+		function E(e, t, n) {
+			var r = f;
+			return function(i, a) {
+				if (r === m) throw Error("Generator is already running");
+				if (r === h) {
+					if (i === "throw") throw a;
+					return M();
+				}
+				for (n.method = i, n.arg = a;;) {
+					var o = n.delegate;
+					if (o) {
+						var s = D(o, n);
+						if (s) {
+							if (s === g) continue;
+							return s;
+						}
+					}
+					if (n.method === "next") n.sent = n._sent = n.arg;
+					else if (n.method === "throw") {
+						if (r === f) throw r = h, n.arg;
+						n.dispatchException(n.arg);
+					} else n.method === "return" && n.abrupt("return", n.arg);
+					r = m;
+					var c = d(e, t, n);
+					if (c.type === "normal") {
+						if (r = n.done ? h : p, c.arg === g) continue;
+						return {
+							value: c.arg,
+							done: n.done
+						};
+					} else c.type === "throw" && (r = h, n.method = "throw", n.arg = c.arg);
+				}
+			};
+		}
+		function D(e, t) {
+			var n = t.method, r = e.iterator[n];
+			if (r === i) return t.delegate = null, n === "throw" && e.iterator.return && (t.method = "return", t.arg = i, D(e, t), t.method === "throw") || n !== "return" && (t.method = "throw", t.arg = /* @__PURE__ */ TypeError("The iterator does not provide a '" + n + "' method")), g;
+			var a = d(r, e.iterator, t.arg);
+			if (a.type === "throw") return t.method = "throw", t.arg = a.arg, t.delegate = null, g;
+			var o = a.arg;
+			if (!o) return t.method = "throw", t.arg = /* @__PURE__ */ TypeError("iterator result is not an object"), t.delegate = null, g;
+			if (o.done) t[e.resultName] = o.value, t.next = e.nextLoc, t.method !== "return" && (t.method = "next", t.arg = i);
+			else return o;
+			return t.delegate = null, g;
+		}
+		w(C), l(C, c, "Generator"), l(C, o, function() {
+			return this;
+		}), l(C, "toString", function() {
+			return "[object Generator]";
+		});
+		function O(e) {
+			var t = { tryLoc: e[0] };
+			1 in e && (t.catchLoc = e[1]), 2 in e && (t.finallyLoc = e[2], t.afterLoc = e[3]), this.tryEntries.push(t);
+		}
+		function k(e) {
+			var t = e.completion || {};
+			t.type = "normal", delete t.arg, e.completion = t;
+		}
+		function A(e) {
+			this.tryEntries = [{ tryLoc: "root" }], e.forEach(O, this), this.reset(!0);
+		}
+		e.keys = function(e) {
+			var t = Object(e), n = [];
+			for (var r in t) n.push(r);
+			return n.reverse(), function e() {
+				for (; n.length;) {
+					var r = n.pop();
+					if (r in t) return e.value = r, e.done = !1, e;
+				}
+				return e.done = !0, e;
+			};
+		};
+		function j(e) {
+			if (e) {
+				var t = e[o];
+				if (t) return t.call(e);
+				if (typeof e.next == "function") return e;
+				if (!isNaN(e.length)) {
+					var r = -1, a = function t() {
+						for (; ++r < e.length;) if (n.call(e, r)) return t.value = e[r], t.done = !1, t;
+						return t.value = i, t.done = !0, t;
+					};
+					return a.next = a;
+				}
+			}
+			return { next: M };
+		}
+		e.values = j;
+		function M() {
+			return {
+				value: i,
+				done: !0
+			};
+		}
+		return A.prototype = {
+			constructor: A,
+			reset: function(e) {
+				if (this.prev = 0, this.next = 0, this.sent = this._sent = i, this.done = !1, this.delegate = null, this.method = "next", this.arg = i, this.tryEntries.forEach(k), !e) for (var t in this) t.charAt(0) === "t" && n.call(this, t) && !isNaN(+t.slice(1)) && (this[t] = i);
+			},
+			stop: function() {
+				this.done = !0;
+				var e = this.tryEntries[0].completion;
+				if (e.type === "throw") throw e.arg;
+				return this.rval;
+			},
+			dispatchException: function(e) {
+				if (this.done) throw e;
+				var t = this;
+				function r(n, r) {
+					return s.type = "throw", s.arg = e, t.next = n, r && (t.method = "next", t.arg = i), !!r;
+				}
+				for (var a = this.tryEntries.length - 1; a >= 0; --a) {
+					var o = this.tryEntries[a], s = o.completion;
+					if (o.tryLoc === "root") return r("end");
+					if (o.tryLoc <= this.prev) {
+						var c = n.call(o, "catchLoc"), l = n.call(o, "finallyLoc");
+						if (c && l) {
+							if (this.prev < o.catchLoc) return r(o.catchLoc, !0);
+							if (this.prev < o.finallyLoc) return r(o.finallyLoc);
+						} else if (c) {
+							if (this.prev < o.catchLoc) return r(o.catchLoc, !0);
+						} else if (l) {
+							if (this.prev < o.finallyLoc) return r(o.finallyLoc);
+						} else throw Error("try statement without catch or finally");
+					}
+				}
+			},
+			abrupt: function(e, t) {
+				for (var r = this.tryEntries.length - 1; r >= 0; --r) {
+					var i = this.tryEntries[r];
+					if (i.tryLoc <= this.prev && n.call(i, "finallyLoc") && this.prev < i.finallyLoc) {
+						var a = i;
+						break;
+					}
+				}
+				a && (e === "break" || e === "continue") && a.tryLoc <= t && t <= a.finallyLoc && (a = null);
+				var o = a ? a.completion : {};
+				return o.type = e, o.arg = t, a ? (this.method = "next", this.next = a.finallyLoc, g) : this.complete(o);
+			},
+			complete: function(e, t) {
+				if (e.type === "throw") throw e.arg;
+				return e.type === "break" || e.type === "continue" ? this.next = e.arg : e.type === "return" ? (this.rval = this.arg = e.arg, this.method = "return", this.next = "end") : e.type === "normal" && t && (this.next = t), g;
+			},
+			finish: function(e) {
+				for (var t = this.tryEntries.length - 1; t >= 0; --t) {
+					var n = this.tryEntries[t];
+					if (n.finallyLoc === e) return this.complete(n.completion, n.afterLoc), k(n), g;
+				}
+			},
+			catch: function(e) {
+				for (var t = this.tryEntries.length - 1; t >= 0; --t) {
+					var n = this.tryEntries[t];
+					if (n.tryLoc === e) {
+						var r = n.completion;
+						if (r.type === "throw") {
+							var i = r.arg;
+							k(n);
+						}
+						return i;
+					}
+				}
+				throw Error("illegal catch attempt");
+			},
+			delegateYield: function(e, t, n) {
+				return this.delegate = {
+					iterator: j(e),
+					resultName: t,
+					nextLoc: n
+				}, this.method === "next" && (this.arg = i), g;
+			}
+		}, e;
+	}(typeof t == "object" ? t.exports : {});
+	try {
+		regeneratorRuntime = n;
+	} catch {
+		typeof globalThis == "object" ? globalThis.regeneratorRuntime = n : Function("r", "regeneratorRuntime = r")(n);
+	}
+})), d = /* @__PURE__ */ a(((e, t) => {
+	t.exports = (e, t) => `${e}-${t}-${Math.random().toString(16).slice(3, 8)}`;
+})), f = /* @__PURE__ */ a(((e, t) => {
+	var n = d(), r = 0;
+	t.exports = ({ id: e, action: t, payload: i = {} }) => {
+		let a = e;
+		return a === void 0 && (a = n("Job", r), r += 1), {
+			id: a,
+			action: t,
+			payload: i
+		};
+	};
+})), p = /* @__PURE__ */ a(((e) => {
+	var t = !1;
+	e.logging = t, e.setLogging = (e) => {
+		t = e;
+	}, e.log = (...n) => t ? console.log.apply(e, n) : null;
+})), m = /* @__PURE__ */ a(((e, t) => {
+	var n = f(), { log: r } = p(), i = d(), a = 0;
+	t.exports = () => {
+		let t = i("Scheduler", a), o = {}, s = {}, c = [];
+		a += 1;
+		let l = () => c.length, u = () => Object.keys(o).length, d = () => {
+			if (c.length !== 0) {
+				let e = Object.keys(o);
+				for (let t = 0; t < e.length; t += 1) if (s[e[t]] === void 0) {
+					c[0](o[e[t]]);
+					break;
+				}
+			}
+		}, f = (i, a) => new Promise((o, l) => {
+			let u = n({
+				action: i,
+				payload: a
+			});
+			c.push(async (t) => {
+				c.shift(), s[t.id] = u;
+				try {
+					o(await t[i].apply(e, [...a, u.id]));
+				} catch (e) {
+					l(e);
+				} finally {
+					delete s[t.id], d();
+				}
+			}), r(`[${t}]: Add ${u.id} to JobQueue`), r(`[${t}]: JobQueue length=${c.length}`), d();
+		});
+		return {
+			addWorker: (e) => (o[e.id] = e, r(`[${t}]: Add ${e.id}`), r(`[${t}]: Number of workers=${u()}`), d(), e.id),
+			addJob: async (e, ...n) => {
+				if (u() === 0) throw Error(`[${t}]: You need to have at least one worker before adding jobs`);
+				return f(e, n);
+			},
+			terminate: async () => {
+				Object.keys(o).forEach(async (e) => {
+					await o[e].terminate();
+				}), c = [];
+			},
+			getQueueLen: l,
+			getNumWorkers: u
+		};
+	};
+})), h = /* @__PURE__ */ a(((e, t) => {
+	t.exports = (e) => {
+		let t = {};
+		return typeof WorkerGlobalScope < "u" ? t.type = "webworker" : typeof document == "object" ? t.type = "browser" : typeof process == "object" && typeof l == "function" && (t.type = "node"), e === void 0 ? t : t[e];
+	};
+})), g = /* @__PURE__ */ a(((e, t) => {
+	var n = h()("type") === "browser" ? (e) => new URL(e, window.location.href).href : (e) => e;
+	t.exports = (e) => {
+		let t = { ...e };
+		return [
+			"corePath",
+			"workerPath",
+			"langPath"
+		].forEach((r) => {
+			e[r] && (t[r] = n(t[r]));
+		}), t;
+	};
+})), _ = /* @__PURE__ */ a(((e, t) => {
+	t.exports = {
+		TESSERACT_ONLY: 0,
+		LSTM_ONLY: 1,
+		TESSERACT_LSTM_COMBINED: 2,
+		DEFAULT: 3
+	};
+})), v = /* @__PURE__ */ o({
+	author: () => "",
+	browser: () => O,
+	bugs: () => F,
+	collective: () => L,
+	contributors: () => k,
+	default: () => R,
+	dependencies: () => M,
+	description: () => x,
+	devDependencies: () => j,
+	homepage: () => I,
+	jsdelivr: () => E,
+	license: () => A,
+	main: () => S,
+	name: () => y,
+	overrides: () => N,
+	repository: () => P,
+	scripts: () => D,
+	type: () => C,
+	types: () => w,
+	unpkg: () => T,
+	version: () => b
+}), y, b, x, S, C, w, T, E, D, O, k, A, j, M, N, P, F, I, L, R, z = i((() => {
+	y = "tesseract.js", b = "6.0.1", x = "Pure Javascript Multilingual OCR", S = "src/index.js", C = "commonjs", w = "src/index.d.ts", T = "dist/tesseract.min.js", E = "dist/tesseract.min.js", D = {
+		start: "node scripts/server.js",
+		build: "rimraf dist && webpack --config scripts/webpack.config.prod.js && rollup -c scripts/rollup.esm.mjs",
+		"profile:tesseract": "webpack-bundle-analyzer dist/tesseract-stats.json",
+		"profile:worker": "webpack-bundle-analyzer dist/worker-stats.json",
+		prepublishOnly: "npm run build",
+		wait: "rimraf dist && wait-on http://localhost:3000/dist/tesseract.min.js",
+		test: "npm-run-all -p -r start test:all",
+		"test:all": "npm-run-all wait test:browser test:node:all",
+		"test:browser": "karma start karma.conf.js",
+		"test:node": "nyc mocha --exit --bail --require ./scripts/test-helper.mjs",
+		"test:node:all": "npm run test:node -- ./tests/*.test.mjs",
+		lint: "eslint src",
+		"lint:fix": "eslint --fix src",
+		postinstall: "opencollective-postinstall || true"
+	}, O = { "./src/worker/node/index.js": "./src/worker/browser/index.js" }, k = ["jeromewu"], A = "Apache-2.0", j = {
+		"@babel/core": "^7.21.4",
+		"@babel/eslint-parser": "^7.21.3",
+		"@babel/preset-env": "^7.21.4",
+		"@rollup/plugin-commonjs": "^24.1.0",
+		acorn: "^8.8.2",
+		"babel-loader": "^9.1.2",
+		buffer: "^6.0.3",
+		cors: "^2.8.5",
+		eslint: "^7.32.0",
+		"eslint-config-airbnb-base": "^14.2.1",
+		"eslint-plugin-import": "^2.27.5",
+		"expect.js": "^0.3.1",
+		express: "^4.18.2",
+		mocha: "^10.2.0",
+		"npm-run-all": "^4.1.5",
+		karma: "^6.4.2",
+		"karma-chrome-launcher": "^3.2.0",
+		"karma-firefox-launcher": "^2.1.2",
+		"karma-mocha": "^2.0.1",
+		"karma-webpack": "^5.0.0",
+		nyc: "^15.1.0",
+		rimraf: "^5.0.0",
+		rollup: "^3.20.7",
+		"wait-on": "^7.0.1",
+		webpack: "^5.79.0",
+		"webpack-bundle-analyzer": "^4.8.0",
+		"webpack-cli": "^5.0.1",
+		"webpack-dev-middleware": "^6.0.2",
+		"rollup-plugin-sourcemaps": "^0.6.3"
+	}, M = {
+		"bmp-js": "^0.1.0",
+		"idb-keyval": "^6.2.0",
+		"is-url": "^1.2.4",
+		"node-fetch": "^2.6.9",
+		"opencollective-postinstall": "^2.0.3",
+		"regenerator-runtime": "^0.13.3",
+		"tesseract.js-core": "^6.0.0",
+		"wasm-feature-detect": "^1.2.11",
+		zlibjs: "^0.3.1"
+	}, N = { "@rollup/pluginutils": "^5.0.2" }, P = {
+		type: "git",
+		url: "https://github.com/naptha/tesseract.js.git"
+	}, F = { url: "https://github.com/naptha/tesseract.js/issues" }, I = "https://github.com/naptha/tesseract.js", L = {
+		type: "opencollective",
+		url: "https://opencollective.com/tesseractjs"
+	}, R = {
+		name: y,
+		version: b,
+		description: x,
+		main: S,
+		type: C,
+		types: w,
+		unpkg: T,
+		jsdelivr: E,
+		scripts: D,
+		browser: O,
+		author: "",
+		contributors: k,
+		license: A,
+		devDependencies: j,
+		dependencies: M,
+		overrides: N,
+		repository: P,
+		bugs: F,
+		homepage: I,
+		collective: L
+	};
+})), B = /* @__PURE__ */ a(((e, t) => {
+	t.exports = {
+		workerBlobURL: !0,
+		logger: () => {}
+	};
+})), V = /* @__PURE__ */ a(((e, t) => {
+	var n = (z(), c(v).default).version;
+	t.exports = {
+		...B(),
+		workerPath: `https://cdn.jsdelivr.net/npm/tesseract.js@v${n}/dist/worker.min.js`
+	};
+})), H = /* @__PURE__ */ a(((e, t) => {
+	t.exports = ({ workerPath: e, workerBlobURL: t }) => {
+		let n;
+		if (Blob && URL && t) {
+			let t = new Blob([`importScripts("${e}");`], { type: "application/javascript" });
+			n = new Worker(URL.createObjectURL(t));
+		} else n = new Worker(e);
+		return n;
+	};
+})), U = /* @__PURE__ */ a(((e, t) => {
+	t.exports = (e) => {
+		e.terminate();
+	};
+})), W = /* @__PURE__ */ a(((e, t) => {
+	t.exports = (e, t) => {
+		e.onmessage = ({ data: e }) => {
+			t(e);
+		};
+	};
+})), G = /* @__PURE__ */ a(((e, t) => {
+	t.exports = async (e, t) => {
+		e.postMessage(t);
+	};
+})), K = /* @__PURE__ */ a(((e, t) => {
+	var n = (e) => new Promise((t, n) => {
+		let r = new FileReader();
+		r.onload = () => {
+			t(r.result);
+		}, r.onerror = ({ target: { error: { code: e } } }) => {
+			n(Error(`File could not be read! Code=${e}`));
+		}, r.readAsArrayBuffer(e);
+	}), r = async (e) => {
+		let t = e;
+		return e === void 0 ? "undefined" : (typeof e == "string" ? t = /data:image\/([a-zA-Z]*);base64,([^"]*)/.test(e) ? atob(e.split(",")[1]).split("").map((e) => e.charCodeAt(0)) : await (await fetch(e)).arrayBuffer() : typeof HTMLElement < "u" && e instanceof HTMLElement ? (e.tagName === "IMG" && (t = await r(e.src)), e.tagName === "VIDEO" && (t = await r(e.poster)), e.tagName === "CANVAS" && await new Promise((r) => {
+			e.toBlob(async (e) => {
+				t = await n(e), r();
+			});
+		})) : typeof OffscreenCanvas < "u" && e instanceof OffscreenCanvas ? t = await n(await e.convertToBlob()) : (e instanceof File || e instanceof Blob) && (t = await n(e)), new Uint8Array(t));
+	};
+	t.exports = r;
+})), q = /* @__PURE__ */ a(((e, t) => {
+	t.exports = {
+		defaultOptions: V(),
+		spawnWorker: H(),
+		terminateWorker: U(),
+		onMessage: W(),
+		send: G(),
+		loadImage: K()
+	};
+})), J = /* @__PURE__ */ a(((e, t) => {
+	var n = g(), r = f(), { log: i } = p(), a = d(), o = _(), { defaultOptions: s, spawnWorker: c, terminateWorker: l, onMessage: u, loadImage: m, send: h } = q(), v = 0;
+	t.exports = async (e = "eng", t = o.LSTM_ONLY, d = {}, f = {}) => {
+		let p = a("Worker", v), { logger: g, errorHandler: _, ...y } = n({
+			...s,
+			...d
+		}), b = {}, x = typeof e == "string" ? e.split("+") : e, S = t, C = f, w = [o.DEFAULT, o.LSTM_ONLY].includes(t) && !y.legacyCore, T, E, D = new Promise((e, t) => {
+			E = e, T = t;
+		}), O = (e) => {
+			T(e.message);
+		}, k = c(y);
+		k.onerror = O, v += 1;
+		let A = ({ id: e, action: t, payload: n }) => new Promise((r, a) => {
+			i(`[${p}]: Start ${e}, action=${t}`);
+			let o = `${t}-${e}`;
+			b[o] = {
+				resolve: r,
+				reject: a
+			}, h(k, {
+				workerId: p,
+				jobId: e,
+				action: t,
+				payload: n
+			});
+		}), j = () => console.warn("`load` is depreciated and should be removed from code (workers now come pre-loaded)"), M = (e) => A(r({
+			id: e,
+			action: "load",
+			payload: { options: {
+				lstmOnly: w,
+				corePath: y.corePath,
+				logging: y.logging
+			} }
+		})), N = (e, t, n) => A(r({
+			id: n,
+			action: "FS",
+			payload: {
+				method: "writeFile",
+				args: [e, t]
+			}
+		})), P = (e, t) => A(r({
+			id: t,
+			action: "FS",
+			payload: {
+				method: "readFile",
+				args: [e, { encoding: "utf8" }]
+			}
+		})), F = (e, t) => A(r({
+			id: t,
+			action: "FS",
+			payload: {
+				method: "unlink",
+				args: [e]
+			}
+		})), I = (e, t, n) => A(r({
+			id: n,
+			action: "FS",
+			payload: {
+				method: e,
+				args: t
+			}
+		})), L = (e, t) => A(r({
+			id: t,
+			action: "loadLanguage",
+			payload: {
+				langs: e,
+				options: {
+					langPath: y.langPath,
+					dataPath: y.dataPath,
+					cachePath: y.cachePath,
+					cacheMethod: y.cacheMethod,
+					gzip: y.gzip,
+					lstmOnly: [o.DEFAULT, o.LSTM_ONLY].includes(S) && !y.legacyLang
+				}
+			}
+		})), R = (e, t, n, i) => A(r({
+			id: i,
+			action: "initialize",
+			payload: {
+				langs: e,
+				oem: t,
+				config: n
+			}
+		})), z = (e = "eng", t, n, r) => {
+			if (w && [o.TESSERACT_ONLY, o.TESSERACT_LSTM_COMBINED].includes(t)) throw Error("Legacy model requested but code missing.");
+			let i = t || S;
+			S = i;
+			let a = n || C;
+			C = a;
+			let s = (typeof e == "string" ? e.split("+") : e).filter((e) => !x.includes(e));
+			return x.push(...s), s.length > 0 ? L(s, r).then(() => R(e, i, a, r)) : R(e, i, a, r);
+		}, B = (e = {}, t) => A(r({
+			id: t,
+			action: "setParameters",
+			payload: { params: e }
+		})), V = async (e, t = {}, n = { text: !0 }, i) => A(r({
+			id: i,
+			action: "recognize",
+			payload: {
+				image: await m(e),
+				options: t,
+				output: n
+			}
+		})), H = async (e, t) => {
+			if (w) throw Error("`worker.detect` requires Legacy model, which was not loaded.");
+			return A(r({
+				id: t,
+				action: "detect",
+				payload: { image: await m(e) }
+			}));
+		}, U = async () => (k !== null && (l(k), k = null), Promise.resolve());
+		u(k, ({ workerId: e, jobId: t, status: n, action: r, data: a }) => {
+			let o = `${r}-${t}`;
+			if (n === "resolve") i(`[${e}]: Complete ${t}`), b[o].resolve({
+				jobId: t,
+				data: a
+			}), delete b[o];
+			else if (n === "reject") if (b[o].reject(a), delete b[o], r === "load" && T(a), _) _(a);
+			else throw Error(a);
+			else n === "progress" && g({
+				...a,
+				userJobId: t
+			});
+		});
+		let W = {
+			id: p,
+			worker: k,
+			load: j,
+			writeText: N,
+			readText: P,
+			removeFile: F,
+			FS: I,
+			reinitialize: z,
+			setParameters: B,
+			recognize: V,
+			detect: H,
+			terminate: U
+		};
+		return M().then(() => L(e)).then(() => R(e, t, f)).then(() => E(W)).catch(() => {}), D;
+	};
+})), ee = /* @__PURE__ */ a(((e, t) => {
+	var n = J();
+	t.exports = {
+		recognize: async (e, t, r) => {
+			let i = await n(t, 1, r);
+			return i.recognize(e).finally(async () => {
+				await i.terminate();
+			});
+		},
+		detect: async (e, t) => {
+			let r = await n("osd", 0, t);
+			return r.detect(e).finally(async () => {
+				await r.terminate();
+			});
+		}
+	};
+})), te = /* @__PURE__ */ a(((e, t) => {
+	t.exports = {
+		AFR: "afr",
+		AMH: "amh",
+		ARA: "ara",
+		ASM: "asm",
+		AZE: "aze",
+		AZE_CYRL: "aze_cyrl",
+		BEL: "bel",
+		BEN: "ben",
+		BOD: "bod",
+		BOS: "bos",
+		BUL: "bul",
+		CAT: "cat",
+		CEB: "ceb",
+		CES: "ces",
+		CHI_SIM: "chi_sim",
+		CHI_TRA: "chi_tra",
+		CHR: "chr",
+		CYM: "cym",
+		DAN: "dan",
+		DEU: "deu",
+		DZO: "dzo",
+		ELL: "ell",
+		ENG: "eng",
+		ENM: "enm",
+		EPO: "epo",
+		EST: "est",
+		EUS: "eus",
+		FAS: "fas",
+		FIN: "fin",
+		FRA: "fra",
+		FRK: "frk",
+		FRM: "frm",
+		GLE: "gle",
+		GLG: "glg",
+		GRC: "grc",
+		GUJ: "guj",
+		HAT: "hat",
+		HEB: "heb",
+		HIN: "hin",
+		HRV: "hrv",
+		HUN: "hun",
+		IKU: "iku",
+		IND: "ind",
+		ISL: "isl",
+		ITA: "ita",
+		ITA_OLD: "ita_old",
+		JAV: "jav",
+		JPN: "jpn",
+		KAN: "kan",
+		KAT: "kat",
+		KAT_OLD: "kat_old",
+		KAZ: "kaz",
+		KHM: "khm",
+		KIR: "kir",
+		KOR: "kor",
+		KUR: "kur",
+		LAO: "lao",
+		LAT: "lat",
+		LAV: "lav",
+		LIT: "lit",
+		MAL: "mal",
+		MAR: "mar",
+		MKD: "mkd",
+		MLT: "mlt",
+		MSA: "msa",
+		MYA: "mya",
+		NEP: "nep",
+		NLD: "nld",
+		NOR: "nor",
+		ORI: "ori",
+		PAN: "pan",
+		POL: "pol",
+		POR: "por",
+		PUS: "pus",
+		RON: "ron",
+		RUS: "rus",
+		SAN: "san",
+		SIN: "sin",
+		SLK: "slk",
+		SLV: "slv",
+		SPA: "spa",
+		SPA_OLD: "spa_old",
+		SQI: "sqi",
+		SRP: "srp",
+		SRP_LATN: "srp_latn",
+		SWA: "swa",
+		SWE: "swe",
+		SYR: "syr",
+		TAM: "tam",
+		TEL: "tel",
+		TGK: "tgk",
+		TGL: "tgl",
+		THA: "tha",
+		TIR: "tir",
+		TUR: "tur",
+		UIG: "uig",
+		UKR: "ukr",
+		URD: "urd",
+		UZB: "uzb",
+		UZB_CYRL: "uzb_cyrl",
+		VIE: "vie",
+		YID: "yid"
+	};
+})), ne = /* @__PURE__ */ a(((e, t) => {
+	t.exports = {
+		OSD_ONLY: "0",
+		AUTO_OSD: "1",
+		AUTO_ONLY: "2",
+		AUTO: "3",
+		SINGLE_COLUMN: "4",
+		SINGLE_BLOCK_VERT_TEXT: "5",
+		SINGLE_BLOCK: "6",
+		SINGLE_LINE: "7",
+		SINGLE_WORD: "8",
+		CIRCLE_WORD: "9",
+		SINGLE_CHAR: "10",
+		SPARSE_TEXT: "11",
+		SPARSE_TEXT_OSD: "12",
+		RAW_LINE: "13"
+	};
+})), Y = (/* @__PURE__ */ a(((e, t) => {
+	u();
+	var n = m(), r = J(), i = ee(), a = te(), o = _(), s = ne(), { setLogging: c } = p();
+	t.exports = {
+		languages: a,
+		OEM: o,
+		PSM: s,
+		createScheduler: n,
+		createWorker: r,
+		setLogging: c,
+		...i
+	};
+})))(), re = [
+	[
+		255,
+		255,
+		255
+	],
+	[
+		32,
+		44,
+		51
+	],
+	[
+		31,
+		44,
+		52
+	],
+	[
+		42,
+		47,
+		50
+	],
+	[
+		240,
+		242,
+		245
+	],
+	[
+		228,
+		230,
+		235
+	],
+	[
+		229,
+		229,
+		234
+	],
+	[
+		48,
+		48,
+		48
+	],
+	[
+		36,
+		37,
+		38
+	]
+], X = [...[
+	[
+		217,
+		253,
+		211
+	],
+	[
+		220,
+		248,
+		198
+	],
+	[
+		231,
+		255,
+		219
+	],
+	[
+		0,
+		92,
+		75
+	],
+	[
+		0,
+		88,
+		73
+	],
+	[
+		5,
+		97,
+		98
+	],
+	[
+		0,
+		77,
+		64
+	],
+	[
+		8,
+		102,
+		255
+	],
+	[
+		0,
+		132,
+		255
+	],
+	[
+		0,
+		120,
+		255
+	],
+	[
+		0,
+		122,
+		255
+	],
+	[
+		54,
+		68,
+		255
+	]
+].map((e) => ({
+	color: e,
+	speaker: "agent"
+})), ...re.map((e) => ({
+	color: e,
+	speaker: "customer"
+}))];
+function ie(e, t, n) {
+	let r = -1, i = Infinity;
+	for (let [a, { color: [o, s, c] }] of X.entries()) {
+		let l = e - o, u = t - s, d = n - c;
+		if (Math.max(Math.abs(l), Math.abs(u), Math.abs(d)) > 12) continue;
+		let f = l * l + u * u + d * d;
+		f >= i || (r = a, i = f);
+	}
+	return r >= 0 ? r + 1 : X.length + 1 + (e >> 4 << 8) + (t >> 4 << 4) + (n >> 4);
+}
+function ae(e) {
+	let t = document.createElement("canvas");
+	t.width = Math.min(320, e.width), t.height = Math.max(1, Math.round(e.height * t.width / e.width));
+	let n = t.getContext("2d", { willReadFrequently: !0 });
+	if (!n) return [];
+	n.drawImage(e, 0, 0, t.width, t.height);
+	let { data: r } = n.getImageData(0, 0, t.width, t.height), i = t.width, a = t.height, o = i * a, s = new Uint16Array(o), c = /* @__PURE__ */ new Map();
+	for (let e = 0; e < o; e += 1) {
+		let t = r[e * 4], n = r[e * 4 + 1], i = r[e * 4 + 2], a = t << 16 | n << 8 | i, o = c.get(a);
+		o === void 0 && (o = ie(t, n, i), c.set(a, o)), s[e] = o;
+	}
+	let l = new Int32Array(o), u = [], d = e.width / i, f = e.height / a;
+	for (let t = 0; t < o; t += 1) {
+		let n = s[t];
+		if (!n) continue;
+		let r = 0, o = (e) => {
+			s[e] === n && (s[e] = 0, l[r++] = e);
+		};
+		o(t);
+		let c = i, p = 0, m = a, h = 0;
+		for (let e = 0; e < r; e += 1) {
+			let t = l[e], n = t % i, r = Math.floor(t / i);
+			c = Math.min(c, n), p = Math.max(p, n), m = Math.min(m, r), h = Math.max(h, r), n > 0 && o(t - 1), n + 1 < i && o(t + 1), r > 0 && o(t - i), r + 1 < a && o(t + i);
+		}
+		let g = p + 1 - c, _ = h + 1 - m, v = c, y = i - p - 1;
+		g < i * .07 || g > i * .95 || _ < i * .035 || _ > i * 1.1 || r < g * _ * .44 || Math.min(v, y) < 2 || Math.min(v, y) > i * .22 || Math.abs(v - y) < i * .035 || u.push({
+			x: Math.max(0, Math.round(c * d)),
+			y: Math.max(0, Math.round(m * f)),
+			width: Math.min(e.width, Math.round(g * d)),
+			height: Math.min(e.height, Math.round(_ * f)),
+			speaker: X[n - 1]?.speaker ?? "unknown"
+		});
+	}
+	let p = u.sort((e, t) => e.y - t.y);
+	return p.filter((e) => !p.some((t) => e === t || t.width * t.height <= e.width * e.height ? !1 : Math.max(0, Math.min(e.x + e.width, t.x + t.width) - Math.max(e.x, t.x)) * Math.max(0, Math.min(e.y + e.height, t.y + t.height) - Math.max(e.y, t.y)) > e.width * e.height * .8));
+}
+function oe(e, t) {
+	let n = Math.max(2, Math.round(e.width * .005)), r = Math.min(e.width - t.x, t.width) - n * 2, i = Math.min(e.height - t.y, t.height) - n * 2;
+	if (r < 6 || i < 6) return null;
+	let a = Math.max(10, Math.round(e.width * .024)), o = document.createElement("canvas");
+	o.width = r + a * 2, o.height = i + a * 2;
+	let s = o.getContext("2d", { willReadFrequently: !0 });
+	if (!s) return null;
+	s.fillStyle = "#fff", s.fillRect(0, 0, o.width, o.height), s.drawImage(e, t.x + n, t.y + n, r, i, a, a, r, i);
+	let c = s.getImageData(a, a, r, i), l = c.data, u = (e) => .2126 * l[e] + .7152 * l[e + 1] + .0722 * l[e + 2], d = new Uint32Array(256), f = 0;
+	for (let e = 0; e < l.length; e += 44) {
+		let t = Math.round(u(e));
+		d[t] += 1, d[t] > d[f] && (f = t);
+	}
+	let p = f < 145, m = p ? 255 - f : f, h = Math.max(112, m - 15), g = Math.min(i * .35, e.width * .029);
+	for (let e = 0; e < l.length; e += 4) {
+		let t = Math.round(u(e)), n = p ? 255 - t : t, a = e / 4, o = a % r, s = Math.floor(a / r), c = Math.hypot(Math.max(0, g - Math.min(o, r - 1 - o)), Math.max(0, g - Math.min(s, i - 1 - s))) > g ? 255 : Math.min(255, Math.round(n * 255 / h));
+		l[e] = l[e + 1] = l[e + 2] = c;
+	}
+	return s.putImageData(c, a, a), o;
+}
+//#endregion
+//#region recognize-screenshots.ts
+var se = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, ce = /^\s*[\d٠-٩۰-۹]{1,2}\s*[:٫.]\s*[\d٠-٩۰-۹]{2}\s*(?:AM|PM|ص|م)?\s*[✓✔]*\s*$/iu;
+async function le(e, t, n) {
+	t.throwIfAborted();
+	let r = new URL(
+		/* @vite-ignore */
+		"../HouseGate-Chat-Trial/chat-trial/ocr/",
+		import.meta.url
+	), i, a = {
+		index: -1,
+		bubble: 0,
+		bubbles: 1
+	}, o, s = new Promise((e, t) => {
+		o = t;
+	}), c = {
+		workerPath: new URL("worker.min.js", r).href,
+		corePath: r.href,
+		langPath: new URL("lang/", r).href,
+		workerBlobURL: !1,
+		logger: ({ status: e, progress: r }) => {
+			e === "recognizing text" && a.index >= 0 && !t.aborted && n({
+				index: a.index,
+				percent: Math.round((a.bubble + r) * 100 / a.bubbles)
+			});
+		},
+		errorHandler: (e) => {
+			i || o(e);
+		}
+	}, l = () => {}, u = new Promise((e, n) => {
+		l = () => n(t.reason), t.addEventListener("abort", l, { once: !0 });
+	});
+	try {
+		let r = (0, Y.createWorker)(["ara", "eng"], Y.OEM.LSTM_ONLY, c).then(async (e) => {
+			if (t.aborted) throw await e.terminate(), t.reason;
+			return e;
+		});
+		i = await Promise.race([
+			r,
+			s,
+			u
+		]), await Promise.race([i.setParameters({ tessedit_pageseg_mode: Y.PSM.SINGLE_BLOCK }), u]);
+		let o = [];
+		for (let [r, s] of e.entries()) {
+			t.throwIfAborted(), n({
+				index: r,
+				percent: 0
+			});
+			let e = [];
+			try {
+				let n = await Promise.race([ue(s), u]), o = ae(n);
+				for (let [s, c] of o.entries()) {
+					t.throwIfAborted(), a = {
+						index: r,
+						bubble: s,
+						bubbles: o.length
+					};
+					let l = oe(n, c);
+					if (l) try {
+						let t = {
+							blocks: !0,
+							text: !0
+						}, { data: n } = await Promise.race([i.recognize(l, {}, t), u]), r = Q(n);
+						if (!Z(r)) {
+							let e = de(l);
+							e && (r = Q((await Promise.race([i.recognize(e, {}, t), u])).data));
+						}
+						e.push({
+							text: Z(r) ? r : "",
+							speaker: c.speaker
+						});
+					} catch (e) {
+						if (t.aborted) throw e;
+					}
+				}
+			} catch (e) {
+				if (t.aborted) throw e;
+			}
+			o.push({
+				index: r,
+				messages: e.some(({ text: e }) => e) ? e : []
+			}), n({
+				index: r,
+				percent: 100
+			});
+		}
+		return o;
+	} finally {
+		t.removeEventListener("abort", l), await i?.terminate();
+	}
+}
+async function ue(e) {
+	let t = await createImageBitmap(e);
+	try {
+		let e = Math.min(Math.max(1, 820 / t.width), Math.sqrt(45e5 / (t.width * t.height))), n = document.createElement("canvas");
+		n.width = Math.max(1, Math.round(t.width * e)), n.height = Math.max(1, Math.round(t.height * e));
+		let r = n.getContext("2d", { willReadFrequently: !0 });
+		if (!r) throw Error("image");
+		return r.fillStyle = "#fff", r.fillRect(0, 0, n.width, n.height), r.drawImage(t, 0, 0, n.width, n.height), n;
+	} finally {
+		t.close();
+	}
+}
+function de(e) {
+	let t = document.createElement("canvas");
+	t.width = Math.max(1, Math.round(e.width * .58)), t.height = Math.max(1, Math.round(e.height * .58));
+	let n = t.getContext("2d");
+	return n ? (n.imageSmoothingQuality = "high", n.drawImage(e, 0, 0, t.width, t.height), t) : null;
+}
+function Z(e) {
+	return /[\p{L}\p{N}]/u.test(e);
+}
+function Q(e) {
+	let t = e.blocks?.flatMap((e) => e.paragraphs.flatMap((e) => e.lines));
+	return (t?.length ? t.slice().sort((e, t) => e.bbox.y0 - t.bbox.y0).map((e) => e.text) : e.text.split("\n")).map((e) => e.replace(se, "").trim()).filter((e) => e && !ce.test(e)).join(" ").trim();
+}
+//#endregion
+//#region clients-screenshot.tsx
+var $ = (e) => e.trim().replace(/[:\r\n]/gu, " ").replace(/\s+/gu, " "), fe = "image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp", pe = /^(?:image\/(?:png|jpeg|webp))$/i, me = /\.(?:png|jpe?g|webp)$/i;
+function he(e) {
+	let { useEffect: t, useRef: n, useState: r } = e;
+	return function({ busy: i, english: a, chat: o, agentName: s, clientName: c, onAnalysis: l, onBusyChange: u, onText: d }) {
+		let f = (e, t) => a ? t : e, p = new Intl.NumberFormat(a ? "en" : "ar-EG"), m = new URL(
+			/* @vite-ignore */
+			"../HouseGate-Chat-Trial/chat-trial/",
+			import.meta.url
+		), [h, g] = r([]), [_, v] = r([]), [y, b] = r(), [x, S] = r(), [C, w] = r(/* @__PURE__ */ new Map()), T = $(y ?? s), E = $(x ?? c), [D, O] = r(!1), [k, A] = r(""), [j, M] = r(!1), [N, P] = r(""), [F, I] = r(""), L = n(null), R = n(0), z = i || D || j;
+		t(() => () => L.current?.abort(), []);
+		function B(e) {
+			if (!e?.length) return;
+			let t = Array.from(e), n = t.filter((e) => pe.test(e.type) || !e.type && me.test(e.name)), r = n.map((e) => ({
+				id: R.current++,
+				file: e
+			}));
+			g((e) => [...e, ...r]), A(""), I(n.length < t.length ? f("اختار صور بصيغة PNG أو JPG أو WebP.", "Choose PNG, JPG, or WebP images.") : "");
+		}
+		function V(e, t) {
+			g((n) => {
+				let r = [...n], [i] = r.splice(e, 1);
+				return r.splice(t, 0, i), r;
+			});
+		}
+		async function H() {
+			if (!h.length || L.current || i) return;
+			let e = new AbortController();
+			L.current = e, O(!0), P(""), u(!0), I(""), A(f("جاري تجهيز قراءة الصور…", "Preparing to read images…"));
+			try {
+				let t = h.map((e, t) => ({
+					entry: e,
+					index: t
+				})).filter(({ entry: e }) => !e.messages?.length), n = [...h];
+				if (t.length) {
+					let r = await le(t.map(({ entry: e }) => e.file), e.signal, ({ index: e, percent: n }) => {
+						A(f("جاري قراءة الصورة ", "Reading image ") + p.format(t[e].index + 1) + f(" من ", " of ") + p.format(h.length) + "… " + p.format(n) + f("٪", "%"));
+					});
+					for (let { index: e, messages: i } of r) {
+						if (!i.length) continue;
+						let r = t[e].index;
+						n[r] = {
+							...n[r],
+							messages: i
+						};
+					}
+				}
+				e.signal.throwIfAborted();
+				let r = n.flatMap((e, t) => e.messages?.length ? [] : [p.format(t + 1)]);
+				if (r.length) {
+					g(n), I(f("القراءة ماطلّعتش نص واضح من الصور دي (", "Could not read these images (") + r.join(f("، ", ", ")) + f("). جرّب صورة أوضح تظهر فقاعات الشات، أو شيلها من القائمة.", "). Try a clearer screenshot with visible chat bubbles, or remove it.")), A(n.some(({ messages: e }) => e?.length) ? f("النص المقروء جاهز. كمّل الصور الباقية أو شيلها واضغط «اقرأ الصور».", "The readable text is ready. Replace or remove the remaining images, then select Read images.") : "");
+					return;
+				}
+				v((e) => [...e, ...n.flatMap(({ messages: e }) => (e ?? []).map((e) => ({
+					...e,
+					id: R.current++
+				})))]), g([]), A(f("راجع كل رسالة وصاحبها، وبعدها أضف الرسايل لخانة المحادثة.", "Review each message and sender, then add the messages to the conversation."));
+			} catch {
+				A(e.signal.aborted ? f("وقّفنا قراءة الصور.", "Image reading stopped.") : ""), e.signal.aborted || I(f("حصلت مشكلة في تشغيل قراءة الصور. جرّب تفتح الصفحة تاني.", "Image reading could not start. Reload the page and try again."));
+			} finally {
+				L.current === e && (L.current = null, O(!1), u(!1));
+			}
+		}
+		function U(e, t) {
+			v((n) => n.map((n) => n.id === e ? {
+				...n,
+				...t
+			} : n)), P("");
+		}
+		function W() {
+			if (!T || !E || T.toLocaleLowerCase() === E.toLocaleLowerCase()) {
+				I(f("اكتب اسمك واسم العميل، وكل واحد يبقى باسم مختلف.", "Enter a different name for you and for the customer."));
+				return;
+			}
+			if (_.some((e) => !e.text.trim())) {
+				I(f("في رسالة ما اتقرتش. اكتب نصها أو شيلها قبل الإضافة.", "A message could not be read. Enter its text or remove it before adding."));
+				return;
+			}
+			let e = _;
+			if (!e.length || e.some((e) => e.speaker === "unknown")) {
+				I(f("حدّد صاحب كل رسالة قبل الإضافة.", "Choose a sender for every message before adding it."));
+				return;
+			}
+			let t = new Map(C);
+			for (let [e, n] of [[T, "agent"], [E, "customer"]]) {
+				let r = e.toLocaleLowerCase();
+				if (t.has(r) && t.get(r) !== n) {
+					I(f("الاسم ده مستخدم بالفعل لطرف تاني في نفس الشات.", "That name is already assigned to the other sender in this conversation."));
+					return;
+				}
+				t.set(r, n);
+			}
+			w(t), v([]), I(""), P(""), d(e.map(({ speaker: e, text: t }) => (e === "agent" ? T : E) + ": " + t.trim().replace(/\s*\r?\n\s*/gu, " ")).join("\n")), A(f("الرسايل اتضافت بالأسماء في خانة المحادثة.", "The named messages were added to the conversation."));
+		}
+		function G() {
+			let e = o.split(/\r?\n/u), t = e.map((e) => {
+				let t = e.indexOf(":");
+				if (t < 0) return e;
+				let n = C.get($(e.slice(0, t)).toLocaleLowerCase());
+				return n ? (n === "agent" ? "الموظف: " : "العميل: ") + e.slice(t + 1).trim() : e;
+			});
+			return {
+				sourceLines: e,
+				modelLines: t,
+				text: t.join("\n")
+			};
+		}
+		async function K() {
+			if (!o.trim() || L.current || i) return;
+			let e = G();
+			if (e.text.trim().length > 7500) {
+				I(f("اختار جزء أقصر من الشات عشان تحلّله محليًا.", "Use a shorter conversation for local analysis."));
+				return;
+			}
+			let t = new AbortController();
+			L.current = t, M(!0), u(!0), I(""), P(""), A(f("جاري تجهيز موديل التحليل…", "Preparing the analysis model…"));
+			try {
+				let { analyzeInBrowser: n } = await import(
+					/* @vite-ignore */
+					new URL("assets/browser-chat-fb2ed5ee73c4.js", m).href
+), r = await n(e.text, t.signal, (e, t) => {
+					e === "analyzing" ? A(f("الموديل بيقرأ سياق الشات…", "Reading the conversation…")) : t !== void 0 && t < 100 && A(f("جاري تنزيل الموديل… ", "Downloading model… ") + p.format(t) + f("٪", "%"));
+				});
+				t.signal.throwIfAborted();
+				let i = r.evidence, a = i ? e.modelLines.findIndex((e) => e.trim().startsWith(i)) : -1;
+				P(a >= 0 ? e.sourceLines[a].trim() : i), l(r.score, r.reason), A(r.score === null ? f("اهتمام العميل لسه مش واضح من الشات.", "The customer's interest is unclear.") : f("درجة الاهتمام ظهرت في الفورم. راجعها قبل الحفظ.", "Review the interest score in the form before saving."));
+			} catch (e) {
+				t.signal.aborted ? A(f("وقّفنا التحليل.", "Analysis stopped.")) : (A(""), I(e instanceof Error && e.message === "length" ? f("اختار جزء أقصر من الشات عشان تحلّله محليًا.", "Use a shorter conversation for local analysis.") : f("تعذّر التحليل المحلي على المتصفح ده. جرّب تاني.", "Local analysis failed in this browser. Try again.")));
+			} finally {
+				L.current === t && (L.current = null, M(!1), u(!1));
+			}
+		}
+		return /* @__PURE__ */ e.createElement("section", {
+			className: "client-full-field client-import",
+			"aria-labelledby": "screenshot-heading"
+		}, /* @__PURE__ */ e.createElement("h2", { id: "screenshot-heading" }, f("سكرين شوتس الشات", "Chat screenshots")), /* @__PURE__ */ e.createElement("p", { id: "screenshot-help" }, f("اختار صورة أو أكتر ورتّبهم من أول الشات لآخره.", "Choose one or more screenshots in conversation order.")), /* @__PURE__ */ e.createElement("label", {
+			className: "upload-label",
+			htmlFor: "screenshot-files"
+		}, f("اختار سكرين شوتس", "Choose chat screenshots")), /* @__PURE__ */ e.createElement("input", {
+			id: "screenshot-files",
+			type: "file",
+			multiple: !0,
+			accept: fe,
+			disabled: z,
+			"aria-describedby": "screenshot-help",
+			onChange: (e) => {
+				B(e.currentTarget.files), e.currentTarget.value = "";
+			}
+		}), h.length > 0 && /* @__PURE__ */ e.createElement("ol", {
+			className: "client-import-voices",
+			"aria-label": f("ترتيب الصور", "Screenshot order")
+		}, h.map(({ id: t, file: n }, r) => /* @__PURE__ */ e.createElement("li", { key: t }, /* @__PURE__ */ e.createElement("bdi", { className: "screenshot-name" }, n.name), /* @__PURE__ */ e.createElement("div", { className: "clients-toolbar" }, /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			disabled: z || r === 0,
+			"aria-label": f("طلّع الصورة ", "Move image ") + p.format(r + 1) + f(" لفوق", " up"),
+			onClick: () => V(r, r - 1)
+		}, "↑"), /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			disabled: z || r === h.length - 1,
+			"aria-label": f("نزّل الصورة ", "Move image ") + p.format(r + 1) + f(" لتحت", " down"),
+			onClick: () => V(r, r + 1)
+		}, "↓"), /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			disabled: z,
+			"aria-label": f("شيل الصورة ", "Remove image ") + p.format(r + 1),
+			onClick: () => g((e) => e.filter((e) => e.id !== t))
+		}, f("شيل", "Remove")))))), h.length > 0 && /* @__PURE__ */ e.createElement("div", { className: "clients-toolbar" }, /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			disabled: z,
+			onClick: () => void H()
+		}, f("اقرأ الصور", "Read images")), D && /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			onClick: () => L.current?.abort()
+		}, f("إيقاف قراءة الصور", "Stop reading images"))), _.length > 0 && /* @__PURE__ */ e.createElement("section", {
+			className: "client-full-field client-import",
+			"aria-label": f("راجع رسايل الشات", "Review chat messages")
+		}, /* @__PURE__ */ e.createElement("div", { className: "client-fields" }, /* @__PURE__ */ e.createElement("label", null, f("اسمك على الشات", "Your name"), /* @__PURE__ */ e.createElement("input", {
+			value: y ?? s,
+			maxLength: 120,
+			disabled: z,
+			onChange: (e) => b(e.target.value)
+		})), /* @__PURE__ */ e.createElement("label", null, f("اسم العميل في الشات", "Customer's name"), /* @__PURE__ */ e.createElement("input", {
+			value: x ?? c,
+			maxLength: 120,
+			disabled: z,
+			onChange: (e) => S(e.target.value)
+		}))), /* @__PURE__ */ e.createElement("ol", {
+			className: "client-import-voices",
+			"aria-label": f("رسايل الشات بالترتيب", "Messages in order")
+		}, _.map((t, n) => {
+			let r = p.format(n + 1);
+			return /* @__PURE__ */ e.createElement("li", {
+				key: t.id,
+				className: "client-import"
+			}, /* @__PURE__ */ e.createElement("div", { className: "clients-toolbar" }, /* @__PURE__ */ e.createElement("label", null, f("صاحب الرسالة ", "Sender of message ") + r, /* @__PURE__ */ e.createElement("select", {
+				value: t.speaker,
+				disabled: z,
+				onChange: (e) => U(t.id, { speaker: e.target.value })
+			}, /* @__PURE__ */ e.createElement("option", { value: "unknown" }, f("اختار صاحب الرسالة", "Choose a sender")), /* @__PURE__ */ e.createElement("option", { value: "agent" }, T || f("أنا", "Me")), /* @__PURE__ */ e.createElement("option", { value: "customer" }, E || f("العميل", "Customer")))), /* @__PURE__ */ e.createElement("button", {
+				type: "button",
+				className: "button secondary",
+				disabled: z,
+				onClick: () => v((e) => e.filter((e) => e.id !== t.id)),
+				"aria-label": f("شيل الرسالة ", "Remove message ") + r
+			}, f("شيل", "Remove"))), /* @__PURE__ */ e.createElement("textarea", {
+				rows: 2,
+				dir: "auto",
+				value: t.text,
+				disabled: z,
+				"aria-label": f("نص الرسالة ", "Text of message ") + r,
+				placeholder: f("اكتب النص لو الصورة ما اتقرتش", "Enter text if the image could not be read"),
+				onChange: (e) => U(t.id, { text: e.target.value })
+			}));
+		})), /* @__PURE__ */ e.createElement("div", { className: "clients-toolbar" }, /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			disabled: z,
+			onClick: W
+		}, f("أضف الرسايل بالأسماء", "Add messages with names")))), /* @__PURE__ */ e.createElement("p", {
+			className: "client-full-field",
+			role: "status"
+		}, k), /* @__PURE__ */ e.createElement("div", { className: "clients-toolbar" }, /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			disabled: z || _.length > 0 || !o.trim(),
+			onClick: () => void K()
+		}, f("حلّل الاهتمام مجانًا", "Analyze interest locally")), j && /* @__PURE__ */ e.createElement("button", {
+			type: "button",
+			className: "button secondary",
+			onClick: () => L.current?.abort()
+		}, f("إيقاف التحليل", "Stop analysis"))), N && /* @__PURE__ */ e.createElement("blockquote", { dir: "auto" }, N), F && /* @__PURE__ */ e.createElement("p", {
+			className: "error",
+			role: "alert"
+		}, F));
+	};
+}
+//#endregion
+export { he as createScreenshotInput };
