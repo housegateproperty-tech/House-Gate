@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>House Gate | التحليل المحلي</title>
+  <style>
+    body { background: #f6f5f0; color: #163740; font: 16px/1.7 Tahoma,Arial,sans-serif; margin: 20px; }
+    main { border: 1px solid #d8dedb; background: #fff; padding: 18px; border-radius: 12px; }
+    h1 { margin: 0; font-size: 1.1rem; } p { margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>التحليل المحلي</h1>
+    <p id="status" role="status">جاري تجهيز التحليل على جهازك…</p>
+  </main>
+  <script type="module">
+    const token = location.hash.slice(1);
+    const status = document.getElementById("status");
+    const valid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(token);
+    if (!valid || typeof BroadcastChannel !== "function") {
+      status.textContent = "افتح التحليل من فورم العملاء.";
+    } else {
+      await run(token);
+    }
+
+    async function run(token) {
+      const channel = new BroadcastChannel("housegate-client-analysis:" + token);
+      const workerUrl = new URL("./client-analysis-isolation.js", location.href);
+      const scope = new URL(location.pathname, location.origin);
+      const stop = new AbortController();
+      let started = false;
+      let ready = false;
+      let finished = false;
+      let heartbeat;
+
+      function finish() {
+        finished = true;
+        window.clearInterval(heartbeat);
+        window.clearTimeout(startDeadline);
+        channel.close();
+        window.close();
+      }
+
+      const startDeadline = window.setTimeout(() => {
+        if (started) return;
+        channel.postMessage({ type: "unavailable" });
+        status.textContent = "ارجع لفورم العملاء عشان تكمل التحليل.";
+        finish();
+      }, 5750);
+
+      window.addEventListener("pagehide", () => {
+        if (started && !finished) {
+          channel.postMessage({ type: "error", message: "analysis_window_closed" });
+          stop.abort();
+        }
+        window.clearInterval(heartbeat);
+        channel.close();
+      }, { once: true });
+
+      channel.onmessage = async (event) => {
+        const message = event.data;
+        if (message.type === "cancel") {
+          stop.abort();
+          finish();
+          return;
+        }
+        if (!ready || started || message.type !== "analyze" || typeof message.chat !== "string") return;
+        started = true;
+        window.clearTimeout(startDeadline);
+        heartbeat = window.setInterval(() => channel.postMessage({ type: "heartbeat" }), 5000);
+        try {
+          const { analyzeInBrowser } = await import("../HouseGate-Chat-Trial/chat-trial/assets/browser-chat-fb2ed5ee73c4.js");
+          const result = await analyzeInBrowser(message.chat, stop.signal, (stage, percent) => {
+            status.textContent = stage === "analyzing" ? "الموديل بيقرأ سياق الشات…" : "جاري تجهيز موديل التحليل…";
+            channel.postMessage({ type: "progress", stage, percent });
+          });
+          stop.signal.throwIfAborted();
+          channel.postMessage({ type: "result", result });
+        } catch (failure) {
+          if (!stop.signal.aborted) channel.postMessage({ type: "error", message: failure instanceof Error ? failure.message : "" });
+        } finally {
+          finish();
+        }
+      };
+
+      if (crossOriginIsolated) {
+        ready = true;
+        channel.postMessage({ type: "ready" });
+        return;
+      }
+
+      const workers = navigator.serviceWorker;
+      if (!workers || workers.controller?.scriptURL === workerUrl.href) {
+        channel.postMessage({ type: "unavailable" });
+        finish();
+        return;
+      }
+      const onControl = () => {
+        if (workers.controller?.scriptURL === workerUrl.href) location.reload();
+      };
+      workers.addEventListener("controllerchange", onControl, { once: true });
+      try {
+        await workers.register(workerUrl, { scope: scope.href });
+        onControl();
+      } catch {
+        channel.postMessage({ type: "unavailable" });
+        finish();
+      }
+    }
+  </script>
+</body>
+</html>
