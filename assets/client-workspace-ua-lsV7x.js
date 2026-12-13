@@ -165,4 +165,124 @@ import{_ as e,c as t,f as n,g as r,h as i,i as a,m as o,n as s,o as c,p as l,r a
     ],
   });
 }
-function j({members:e,t}){let[n,r]=(0,m.useState)(),[i,a]=(0,m.useState)(),[o,s]=(0,m.useState)(``),[c,l]=(0,m.useState)(``),[d,f]=(0,m.useState)(0);(0,m.useEffect)(()=>{let e=new AbortController;return s(``),(async()=>{try{let{data:t,error:n}=await u.rpc(`housegate_crm_manage_team_v1`).abortSignal(e.signal);if(e.signal.aborted)return;if(n)throw n;r(t??[])}catch{e.signal.aborted||s(`تعذر تحميل صلاحيات الفريق.`)}})(),()=>e.abort()},[d]);async function p(e,n){if(!i){a(e.email),s(``),l(``);try{let{data:i,error:a}=await u.rpc(`housegate_crm_manage_team_v1`,{candidate_email:e.email,enabled:n});if(a)throw a;r(i??[]),l(t(n?`تم تعيين {name} مديرًا للعملاء.`:`تم إلغاء صلاحية الإدارة لـ {name}.`,{name:e.name}))}catch{s(`تعذر تعديل صلاحية العضو.`)}finally{a(void 0)}}}return(0,v.jsxs)(`section`,{className:`client-form`,"aria-labelledby":`client-manager-heading`,children:[(0,v.jsx)(`h2`,{id:`client-manager-heading`,children:t(`صلاحيات الفريق`)}),(0,v.jsx)(`p`,{className:`client-manager-description`,children:t(`مدير العملاء يقدر يشوف ويعدّل عملاء الفريق كلهم.`)}),o&&(0,v.jsx)(`p`,{role:`alert`,children:t(o)}),c&&(0,v.jsx)(`p`,{role:`status`,children:c}),!n&&(o?(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,onClick:()=>f(e=>e+1),children:t(`حاول تاني`)}):(0,v.jsx)(`p`,{role:`status`,children:t(`جاري التحميل…`)})),n&&(e.length===0?(0,v.jsx)(`p`,{children:t(`لسه مفيش أعضاء في الفريق.`)}):(0,v.jsx)(`ul`,{className:`client-manager-members`,children:e.map(e=>{let r=n.includes(e.email.toLowerCase());return(0,v.jsxs)(`li`,{children:[(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`strong`,{children:e.name}),(0,v.jsx)(`small`,{dir:`ltr`,children:e.email})]}),(0,v.jsx)(`span`,{children:t(r?`مدير العملاء`:`عضو الفريق`)}),(0,v.jsx)(`button`,{type:`button`,className:r?`button secondary`:`button primary`,disabled:!!i,onClick:()=>void p(e,!r),children:t(i===e.email?`جاري الحفظ…`:r?`إلغاء صلاحية الإدارة`:`تعيين مدير`)})]},e.email)})}))]})}var M=`id, assignee_email, name, phone, request, interest, interest_reason, last_contact_on, follow_up_on`,N={name:``,phone:``,request:``,interest:``,interest_reason:``,last_contact_on:null,follow_up_on:null};function P({user:e,members:a,initialLanguage:s,back:f,signOut:p}){let{language:h,toggleLanguage:g}=d(s),_=r(h),[y,b]=(0,m.useState)(`mine`),[S,C]=(0,m.useState)(),[w,T]=(0,m.useState)(!1),[E,D]=(0,m.useState)(),[O,k]=(0,m.useState)(!1),[P,F]=(0,m.useState)(!1),[I,L]=(0,m.useState)(0),R=(0,m.useRef)(null),z=!!E;(0,m.useEffect)(()=>{let e=new AbortController;async function t(){let[t,n]=await Promise.all([u.rpc(`housegate_crm_access_v1`).abortSignal(e.signal),u.from(`housegate_clients`).select(M).order(`created_at`,{ascending:!1}).abortSignal(e.signal)]);if(!e.signal.aborted){if(t.error||n.error||!t.data){T(!0);return}T(!1),C({clients:n.data,manager:t.data===`manager`})}}return T(!1),t().catch(()=>{e.signal.aborted||T(!0)}),()=>e.abort()},[I,e.email]),(0,m.useEffect)(()=>{R.current?.focus()},[E?.id,z]);let B=e.email.trim().toLowerCase(),V=S?.manager&&y===`team`,H=e.role===`admin`&&S?.manager&&y===`permissions`,U=S?.manager&&y===`campaigns`,W=!H&&!U,G=S?.clients.filter(e=>V||e.assignee_email===B)??[],K=new Intl.DateTimeFormat(h===`ar`?`ar-EG`:`en-GB`,{dateStyle:`medium`,timeZone:`UTC`});function q(e){k(!1),D(e?{...e,interest:e.interest?.toString()??``}:N)}function J(e){D(t=>t&&{...t,name:t.name||e.name,phone:t.phone||e.phone,request:e.request||t.request,interest:e.interest===null?t.interest:String(e.interest),interest_reason:e.interest===null&&t.interest!==``?t.interest_reason:e.reason||t.interest_reason})}async function Y(e){if(e.preventDefault(),!E||P)return;F(!0),k(!1);let t={name:E.name.trim(),phone:E.phone.trim().replace(/[٠-٩۰-۹]/g,e=>`٠١٢٣٤٥٦٧٨٩`.includes(e)?String(`٠١٢٣٤٥٦٧٨٩`.indexOf(e)):String(`۰۱۲۳۴۵۶۷۸۹`.indexOf(e))),request:E.request.trim(),interest:E.interest===``?null:Number(E.interest),interest_reason:E.interest_reason.trim(),last_contact_on:E.last_contact_on||null,follow_up_on:E.follow_up_on||null};try{let e=u.from(`housegate_clients`),{data:n,error:r}=await(E.id?e.update(t).eq(`id`,E.id):e.insert(t)).select(M).single();if(r)throw r;C(e=>e&&{...e,clients:E.id?e.clients.map(e=>e.id===n.id?n:e):[n,...e.clients]}),D(void 0)}catch{k(!0)}finally{F(!1)}}return(0,v.jsxs)(`main`,{className:`clients-page`,children:[(0,v.jsxs)(`header`,{className:`clients-header`,children:[(0,v.jsx)(t,{}),(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsxs)(`button`,{className:`workspace-back`,type:`button`,onClick:f,children:[(0,v.jsx)(i,{size:16,"aria-hidden":`true`}),_(`الرجوع للأقسام`)]}),(0,v.jsx)(c,{language:h,onClick:g}),(0,v.jsx)(`button`,{type:`button`,className:`workspace-back`,onClick:p,"aria-label":_(`تسجيل الخروج`),title:_(`تسجيل الخروج`),children:(0,v.jsx)(o,{size:17})})]})]}),(0,v.jsxs)(`div`,{className:`clients-content`,children:[(0,v.jsxs)(`div`,{className:`clients-heading`,children:[(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`span`,{children:e.name}),(0,v.jsx)(`h1`,{children:_(`العملاء`)})]}),S&&!E&&W&&(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsx)(`button`,{type:`button`,className:`button secondary`,onClick:()=>L(e=>e+1),children:_(`تحديث`)}),(0,v.jsxs)(`button`,{type:`button`,className:`button primary`,onClick:()=>q(),children:[(0,v.jsx)(l,{size:18}),_(`إضافة عميل`)]})]})]}),S&&(0,v.jsxs)(`nav`,{"aria-label":_(`أقسام العملاء`),className:`client-tabs`,children:[(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`mine`,onClick:()=>{b(`mine`),W||L(e=>e+1)},children:_(`عملائي`)}),S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`team`,onClick:()=>{b(`team`),W||L(e=>e+1)},children:_(`قسم الفريق`)}),S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`campaigns`,onClick:()=>b(`campaigns`),children:_(`الحملات الإعلانية`)}),e.role===`admin`&&S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`permissions`,onClick:()=>b(`permissions`),children:_(`صلاحيات الفريق`)})]}),U&&(0,v.jsx)(x,{t:_}),H&&(0,v.jsx)(j,{members:a,t:_}),W&&E&&(0,v.jsxs)(`form`,{className:`client-form`,ref:R,tabIndex:-1,onSubmit:Y,children:[(0,v.jsx)(`h2`,{children:_(E.id?`تعديل بيانات العميل`:`إضافة عميل`)}),(0,v.jsx)(A,{t:_,apply:J,agentName:e.user_metadata?.full_name||e.user_metadata?.name||"",clientName:E.name||""}),(0,v.jsxs)(`div`,{className:`client-fields`,children:[(0,v.jsxs)(`label`,{children:[_(`اسم العميل`),(0,v.jsx)(`input`,{required:!0,maxLength:120,value:E.name,onChange:e=>D({...E,name:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`رقم التواصل`),(0,v.jsx)(`input`,{required:!0,type:`tel`,dir:`ltr`,maxLength:35,value:E.phone,onChange:e=>D({...E,phone:e.target.value})})]}),(0,v.jsxs)(`label`,{className:`client-full-field`,children:[_(`طلب العميل`),(0,v.jsx)(`textarea`,{maxLength:2e3,value:E.request,onChange:e=>D({...E,request:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`درجة الاهتمام`),(0,v.jsx)(`input`,{type:`number`,min:0,max:100,step:1,value:E.interest,onChange:e=>D({...E,interest:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`سبب التقييم`),(0,v.jsx)(`input`,{required:E.interest!==``,maxLength:500,value:E.interest_reason,onChange:e=>D({...E,interest_reason:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`آخر متابعة`),(0,v.jsx)(`input`,{type:`date`,value:E.last_contact_on??``,onChange:e=>D({...E,last_contact_on:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`ميعاد المتابعة الجاية`),(0,v.jsx)(`input`,{type:`date`,value:E.follow_up_on??``,onChange:e=>D({...E,follow_up_on:e.target.value})})]})]}),O&&(0,v.jsx)(`p`,{role:`alert`,children:_(`حصل خطأ أثناء الحفظ.`)}),(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsx)(`button`,{className:`button primary`,type:`submit`,disabled:P,children:_(`حفظ`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,disabled:P,onClick:()=>D(void 0),children:_(`إلغاء`)})]})]}),W&&(w?(0,v.jsxs)(`div`,{className:`client-empty`,role:`alert`,children:[(0,v.jsx)(`p`,{children:_(`الاتصال مش متاح دلوقتي. جرّب تاني.`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,onClick:()=>L(e=>e+1),children:_(`حاول تاني`)})]}):S?G.length===0?(0,v.jsxs)(`div`,{className:`client-empty`,children:[(0,v.jsx)(n,{size:32,"aria-hidden":`true`}),(0,v.jsx)(`p`,{children:_(`لسه مفيش عملاء في القسم ده.`)})]}):(0,v.jsx)(`ul`,{className:`client-list`,children:G.map(t=>(0,v.jsxs)(`li`,{className:`client-card`,children:[(0,v.jsxs)(`div`,{className:`client-card-title`,children:[(0,v.jsx)(`h2`,{children:t.name}),(0,v.jsx)(`button`,{type:`button`,className:`button secondary`,onClick:()=>q(t),children:_(`تعديل`)})]}),(0,v.jsx)(`a`,{href:`tel:${t.phone.replace(/[^+\d]/g,``)}`,dir:`ltr`,className:`client-phone`,children:t.phone}),t.request&&(0,v.jsx)(`p`,{children:t.request}),(0,v.jsxs)(`dl`,{children:[V&&(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`dt`,{children:_(`الموظف المسؤول`)}),(0,v.jsx)(`dd`,{children:t.assignee_email===B?e.name:a.find(e=>e.email===t.assignee_email)?.name??t.assignee_email})]}),(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`dt`,{children:_(`درجة الاهتمام`)}),(0,v.jsx)(`dd`,{children:t.interest===null?_(`في انتظار التقييم`):(0,v.jsxs)(`bdi`,{children:[t.interest,`/100`]})})]}),t.interest_reason&&(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`dt`,{children:_(`سبب التقييم`)}),(0,v.jsx)(`dd`,{children:t.interest_reason})]}),t.last_contact_on&&(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`dt`,{children:_(`آخر متابعة`)}),(0,v.jsx)(`dd`,{children:K.format(new Date(t.last_contact_on))})]}),t.follow_up_on&&(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`dt`,{children:_(`ميعاد المتابعة الجاية`)}),(0,v.jsx)(`dd`,{children:K.format(new Date(t.follow_up_on))})]})]})]},t.id))}):(0,v.jsx)(`p`,{className:`client-empty`,role:`status`,children:_(`جاري التحميل…`)}))]})]})}export{P as default};
+function j({members:e,t}){let[n,r]=(0,m.useState)(),[i,a]=(0,m.useState)(),[o,s]=(0,m.useState)(``),[c,l]=(0,m.useState)(``),[d,f]=(0,m.useState)(0);(0,m.useEffect)(()=>{let e=new AbortController;return s(``),(async()=>{try{let{data:t,error:n}=await u.rpc(`housegate_crm_manage_team_v1`).abortSignal(e.signal);if(e.signal.aborted)return;if(n)throw n;r(t??[])}catch{e.signal.aborted||s(`تعذر تحميل صلاحيات الفريق.`)}})(),()=>e.abort()},[d]);async function p(e,n){if(!i){a(e.email),s(``),l(``);try{let{data:i,error:a}=await u.rpc(`housegate_crm_manage_team_v1`,{candidate_email:e.email,enabled:n});if(a)throw a;r(i??[]),l(t(n?`تم تعيين {name} مديرًا للعملاء.`:`تم إلغاء صلاحية الإدارة لـ {name}.`,{name:e.name}))}catch{s(`تعذر تعديل صلاحية العضو.`)}finally{a(void 0)}}}return(0,v.jsxs)(`section`,{className:`client-form`,"aria-labelledby":`client-manager-heading`,children:[(0,v.jsx)(`h2`,{id:`client-manager-heading`,children:t(`صلاحيات الفريق`)}),(0,v.jsx)(`p`,{className:`client-manager-description`,children:t(`مدير العملاء يقدر يشوف ويعدّل عملاء الفريق كلهم.`)}),o&&(0,v.jsx)(`p`,{role:`alert`,children:t(o)}),c&&(0,v.jsx)(`p`,{role:`status`,children:c}),!n&&(o?(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,onClick:()=>f(e=>e+1),children:t(`حاول تاني`)}):(0,v.jsx)(`p`,{role:`status`,children:t(`جاري التحميل…`)})),n&&(e.length===0?(0,v.jsx)(`p`,{children:t(`لسه مفيش أعضاء في الفريق.`)}):(0,v.jsx)(`ul`,{className:`client-manager-members`,children:e.map(e=>{let r=n.includes(e.email.toLowerCase());return(0,v.jsxs)(`li`,{children:[(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`strong`,{children:e.name}),(0,v.jsx)(`small`,{dir:`ltr`,children:e.email})]}),(0,v.jsx)(`span`,{children:t(r?`مدير العملاء`:`عضو الفريق`)}),(0,v.jsx)(`button`,{type:`button`,className:r?`button secondary`:`button primary`,disabled:!!i,onClick:()=>void p(e,!r),children:t(i===e.email?`جاري الحفظ…`:r?`إلغاء صلاحية الإدارة`:`تعيين مدير`)})]},e.email)})}))]})}var M=`id, assignee_email, name, phone, request, interest, interest_reason, last_contact_on, follow_up_on`,N={name:``,phone:``,request:``,interest:``,interest_reason:``,last_contact_on:null,follow_up_on:null};const clientThemeKey = "house-gate-theme";
+
+function readClientTheme() {
+  try {
+    return localStorage.getItem(clientThemeKey) === "dark" ? "dark" : "light";
+  } catch {
+    return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  }
+}
+
+function useClientTheme() {
+  const [theme, setTheme] = m.useState(readClientTheme);
+
+  m.useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  m.useEffect(() => {
+    const sync = (event) => {
+      if (event.key === clientThemeKey || event.key === null) setTheme(readClientTheme());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try {
+      localStorage.setItem(clientThemeKey, next);
+    } catch {}
+  }
+
+  return { theme, toggleTheme };
+}
+
+function ClientThemeButton({ theme, toggleTheme, translate }) {
+  const dark = theme === "dark";
+  const label = translate(dark ? "الوضع الفاتح" : "الوضع الغامق");
+  const icon = dark
+    ? [
+        v.jsx("circle", { cx: 12, cy: 12, r: 4 }, "sun"),
+        v.jsx("path", { d: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11 1.5 1.5m0-14-1.5 1.5m-11 11L5 19" }, "rays"),
+      ]
+    : v.jsx("path", { d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" });
+  return v.jsx("button", {
+    type: "button",
+    className: "workspace-back client-theme-button",
+    onClick: toggleTheme,
+    "aria-label": label,
+    title: label,
+    children: v.jsx("svg", {
+      width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+      strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true",
+      children: icon,
+    }),
+  });
+}
+
+function ClientRecord({ client, assignee, dateFormat, translate, edit }) {
+  const { name, interest, phone, request, interest_reason, last_contact_on, follow_up_on } = client;
+  const facts = [
+    [translate("الموظف المسؤول"), assignee],
+    [translate("سبب التقييم"), interest_reason],
+    [translate("آخر متابعة"), last_contact_on && dateFormat.format(new Date(last_contact_on))],
+    [translate("ميعاد المتابعة الجاية"), follow_up_on && dateFormat.format(new Date(follow_up_on))],
+  ].filter(([, value]) => value);
+
+  return v.jsx("li", {
+    className: "client-card client-record",
+    children: v.jsxs("details", {
+      children: [
+        v.jsxs("summary", {
+          className: "client-record-summary",
+          children: [
+            v.jsx("span", { className: "client-record-name", dir: "auto", children: name }),
+            v.jsxs("span", {
+              className: "client-record-interest",
+              children: [
+                v.jsx("span", { className: "sr-only", children: translate("درجة الاهتمام") + " " }),
+                interest == null
+                  ? translate("في انتظار التقييم")
+                  : v.jsx("bdi", { dir: "ltr", children: interest + "%" }),
+              ],
+            }),
+            v.jsx("svg", {
+              className: "client-record-chevron", width: 16, height: 16, viewBox: "0 0 16 16",
+              fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round",
+              strokeLinejoin: "round", "aria-hidden": "true",
+              children: v.jsx("path", { d: "m4 6 4 4 4-4" }),
+            }),
+          ],
+        }),
+        v.jsxs("div", {
+          className: "client-record-details",
+          children: [
+            v.jsxs("div", {
+              className: "client-card-title",
+              children: [
+                phone && v.jsx("a", { href: "tel:" + phone.replace(/[^+\d]/g, ""), dir: "ltr", className: "client-phone", children: phone }),
+                v.jsx("button", { type: "button", className: "button secondary client-record-edit", onClick: () => edit(client), children: translate("تعديل") }),
+              ],
+            }),
+            request && v.jsx("p", { dir: "auto", children: request }),
+            facts.length > 0 && v.jsx("dl", { children: facts.map(([label, value]) => v.jsxs("div", {
+              children: [v.jsx("dt", { children: label }), v.jsx("dd", { dir: "auto", children: value })],
+            }, label)) }),
+          ],
+        }),
+      ],
+    }),
+  });
+}
+
+function P({user:e,members:a,initialLanguage:s,back:f,signOut:p}){const clientTheme=useClientTheme();let{language:h,toggleLanguage:g}=d(s),_=r(h),[y,b]=(0,m.useState)(`mine`),[S,C]=(0,m.useState)(),[w,T]=(0,m.useState)(!1),[E,D]=(0,m.useState)(),[O,k]=(0,m.useState)(!1),[P,F]=(0,m.useState)(!1),[I,L]=(0,m.useState)(0),R=(0,m.useRef)(null),z=!!E;(0,m.useEffect)(()=>{let e=new AbortController;async function t(){let[t,n]=await Promise.all([u.rpc(`housegate_crm_access_v1`).abortSignal(e.signal),u.from(`housegate_clients`).select(M).order(`created_at`,{ascending:!1}).abortSignal(e.signal)]);if(!e.signal.aborted){if(t.error||n.error||!t.data){T(!0);return}T(!1),C({clients:n.data,manager:t.data===`manager`})}}return T(!1),t().catch(()=>{e.signal.aborted||T(!0)}),()=>e.abort()},[I,e.email]),(0,m.useEffect)(()=>{R.current?.focus()},[E?.id,z]);let B=e.email.trim().toLowerCase(),V=S?.manager&&y===`team`,H=e.role===`admin`&&S?.manager&&y===`permissions`,U=S?.manager&&y===`campaigns`,W=!H&&!U,G=S?.clients.filter(e=>V||e.assignee_email===B)??[],K=new Intl.DateTimeFormat(h===`ar`?`ar-EG`:`en-GB`,{dateStyle:`medium`,timeZone:`UTC`});function q(e){k(!1),D(e?{...e,interest:e.interest?.toString()??``}:N)}function J(e){D(t=>t&&{...t,name:t.name||e.name,phone:t.phone||e.phone,request:e.request||t.request,interest:e.interest===null?t.interest:String(e.interest),interest_reason:e.interest===null&&t.interest!==``?t.interest_reason:e.reason||t.interest_reason})}async function Y(e){if(e.preventDefault(),!E||P)return;F(!0),k(!1);let t={name:E.name.trim(),phone:E.phone.trim().replace(/[٠-٩۰-۹]/g,e=>`٠١٢٣٤٥٦٧٨٩`.includes(e)?String(`٠١٢٣٤٥٦٧٨٩`.indexOf(e)):String(`۰۱۲۳۴۵۶۷۸۹`.indexOf(e))),request:E.request.trim(),interest:E.interest===``?null:Number(E.interest),interest_reason:E.interest_reason.trim(),last_contact_on:E.last_contact_on||null,follow_up_on:E.follow_up_on||null};try{let e=u.from(`housegate_clients`),{data:n,error:r}=await(E.id?e.update(t).eq(`id`,E.id):e.insert(t)).select(M).single();if(r)throw r;C(e=>e&&{...e,clients:E.id?e.clients.map(e=>e.id===n.id?n:e):[n,...e.clients]}),D(void 0)}catch{k(!0)}finally{F(!1)}}return(0,v.jsxs)(`main`,{className:`clients-page`,children:[(0,v.jsxs)(`header`,{className:`clients-header`,children:[(0,v.jsx)(t,{}),(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsxs)(`button`,{className:`workspace-back`,type:`button`,onClick:f,children:[(0,v.jsx)(i,{size:16,"aria-hidden":`true`}),_(`الرجوع للأقسام`)]}),(0,v.jsx)(c,{language:h,onClick:g}),(0,v.jsx)(ClientThemeButton,{...clientTheme,translate:_}),(0,v.jsx)(`button`,{type:`button`,className:`workspace-back`,onClick:p,"aria-label":_(`تسجيل الخروج`),title:_(`تسجيل الخروج`),children:(0,v.jsx)(o,{size:17})})]})]}),(0,v.jsxs)(`div`,{className:`clients-content`,children:[(0,v.jsxs)(`div`,{className:`clients-heading`,children:[(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`span`,{children:e.name}),(0,v.jsx)(`h1`,{children:_(`العملاء`)})]}),S&&!E&&W&&(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsx)(`button`,{type:`button`,className:`button secondary`,onClick:()=>L(e=>e+1),children:_(`تحديث`)}),(0,v.jsxs)(`button`,{type:`button`,className:`button primary`,onClick:()=>q(),children:[(0,v.jsx)(l,{size:18}),_(`إضافة عميل`)]})]})]}),S&&(0,v.jsxs)(`nav`,{"aria-label":_(`أقسام العملاء`),className:`client-tabs`,children:[(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`mine`,onClick:()=>{b(`mine`),W||L(e=>e+1)},children:_(`عملائي`)}),S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`team`,onClick:()=>{b(`team`),W||L(e=>e+1)},children:_(`قسم الفريق`)}),S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`campaigns`,onClick:()=>b(`campaigns`),children:_(`الحملات الإعلانية`)}),e.role===`admin`&&S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`permissions`,onClick:()=>b(`permissions`),children:_(`صلاحيات الفريق`)})]}),U&&(0,v.jsx)(x,{t:_}),H&&(0,v.jsx)(j,{members:a,t:_}),W&&E&&(0,v.jsxs)(`form`,{className:`client-form`,ref:R,tabIndex:-1,onSubmit:Y,children:[(0,v.jsx)(`h2`,{children:_(E.id?`تعديل بيانات العميل`:`إضافة عميل`)}),(0,v.jsx)(A,{t:_,apply:J,agentName:e.user_metadata?.full_name||e.user_metadata?.name||"",clientName:E.name||""}),(0,v.jsxs)(`div`,{className:`client-fields`,children:[(0,v.jsxs)(`label`,{children:[_(`اسم العميل`),(0,v.jsx)(`input`,{required:!0,maxLength:120,value:E.name,onChange:e=>D({...E,name:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`رقم التواصل`),(0,v.jsx)(`input`,{required:!0,type:`tel`,dir:`ltr`,maxLength:35,value:E.phone,onChange:e=>D({...E,phone:e.target.value})})]}),(0,v.jsxs)(`label`,{className:`client-full-field`,children:[_(`طلب العميل`),(0,v.jsx)(`textarea`,{maxLength:2e3,value:E.request,onChange:e=>D({...E,request:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`درجة الاهتمام`),(0,v.jsx)(`input`,{type:`number`,min:0,max:100,step:1,value:E.interest,onChange:e=>D({...E,interest:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`سبب التقييم`),(0,v.jsx)(`input`,{required:E.interest!==``,maxLength:500,value:E.interest_reason,onChange:e=>D({...E,interest_reason:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`آخر متابعة`),(0,v.jsx)(`input`,{type:`date`,value:E.last_contact_on??``,onChange:e=>D({...E,last_contact_on:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`ميعاد المتابعة الجاية`),(0,v.jsx)(`input`,{type:`date`,value:E.follow_up_on??``,onChange:e=>D({...E,follow_up_on:e.target.value})})]})]}),O&&(0,v.jsx)(`p`,{role:`alert`,children:_(`حصل خطأ أثناء الحفظ.`)}),(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsx)(`button`,{className:`button primary`,type:`submit`,disabled:P,children:_(`حفظ`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,disabled:P,onClick:()=>D(void 0),children:_(`إلغاء`)})]})]}),W&&(w?(0,v.jsxs)(`div`,{className:`client-empty`,role:`alert`,children:[(0,v.jsx)(`p`,{children:_(`الاتصال مش متاح دلوقتي. جرّب تاني.`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,onClick:()=>L(e=>e+1),children:_(`حاول تاني`)})]}):S?G.length===0?(0,v.jsxs)(`div`,{className:`client-empty`,children:[(0,v.jsx)(n,{size:32,"aria-hidden":`true`}),(0,v.jsx)(`p`,{children:_(`لسه مفيش عملاء في القسم ده.`)})]}):(0,v.jsx)(`ul`,{className:`client-list`,children:G.map(client=>v.jsx(ClientRecord,{
+    client,
+    assignee: V ? (client.assignee_email === B ? e.name : a.find(member=>member.email === client.assignee_email)?.name ?? client.assignee_email) : null,
+    dateFormat: K,
+    translate: _,
+    edit: q,
+  },client.id))}):(0,v.jsx)(`p`,{className:`client-empty`,role:`status`,children:_(`جاري التحميل…`)}))]})]})}export{P as default};
