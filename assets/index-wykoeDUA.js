@@ -12970,10 +12970,8 @@ var b = `house-gate-language`,
     "مثال: مقدم ٢٠٪ وتقسيط ١٢ شهر": `e.g. 20% down, 12-month installments`,
     "بيانات التواصل": `Contact details`,
     "الموظف المسؤول": `Assigned employee`,
-    "رقم المالك": `Owner phone number`,
     "الشركة كلها": `Company-wide`,
     "اكتب رقم مالك صحيح.": `Enter a valid owner phone number.`,
-    "اسم المالك أو مسؤول المشروع": `Owner or project contact`,
     "رقم التواصل": `Contact number`,
     "اكتب رقم تواصل صحيح.": `Enter a valid contact number.`,
     "مفيش بيانات تواصل مسجلة.": `No contact details recorded.`,
@@ -14999,7 +14997,7 @@ function wn(e, t) {
     installmentPlans: plans,
     installmentPrice: plans.length ? Math.min(...plans.map(plan => plan.price)) : moneyFromInput(M(n, `installmentPrice`)),
     serviceFees: moneyFromInput(M(n, `serviceFees`)),
-    status: M(n, `status`),
+    status: t ? M(n, `status`) : `available`,
     driveUrl: dn(n, `driveUrl`),
     notes: M(n, `notes`),
     bedrooms: fn(n, `bedrooms`),
@@ -15008,10 +15006,8 @@ function wn(e, t) {
     features: dn(n, `features`),
     floor: dn(n, `floor`),
     paymentTerms: dn(n, `paymentTerms`),
-    contactName: dn(n, `contactName`),
     contactPhone: dn(n, `contactPhone`),
     assignedEmployee: dn(n, `assignedEmployee`),
-    ownerPhone: dn(n, `ownerPhone`),
     latitude: r?.latitude ?? null,
     longitude: r?.longitude ?? null,
   };
@@ -15170,7 +15166,7 @@ function Tn({
               }),
             ],
           }),
-          (0, p.jsxs)(`label`, {
+          e && (0, p.jsxs)(`label`, {
             children: [
               a(`الحالة`),
               (0, p.jsx)(bn, {
@@ -15362,16 +15358,6 @@ function Tn({
             children: [
               (0, p.jsxs)(`label`, {
                 children: [
-                  a(`اسم المالك أو مسؤول المشروع`),
-                  (0, p.jsx)(`input`, {
-                    name: `contactName`,
-                    maxLength: 100,
-                    defaultValue: o?.contactName ?? ``,
-                  }),
-                ],
-              }),
-              (0, p.jsxs)(`label`, {
-                children: [
                   a(`رقم التواصل`),
                   (0, p.jsx)(`input`, {
                     name: `contactPhone`,
@@ -15391,18 +15377,6 @@ function Tn({
                     maxLength: 100,
                     placeholder: a(`الشركة كلها`),
                     defaultValue: o?.assignedEmployee ?? ``,
-                  }),
-                ],
-              }),
-              (0, p.jsxs)(`label`, {
-                children: [
-                  a(`رقم المالك`),
-                  (0, p.jsx)(`input`, {
-                    name: `ownerPhone`,
-                    type: `tel`,
-                    dir: `ltr`,
-                    maxLength: 32,
-                    defaultValue: o?.ownerPhone ?? ``,
                   }),
                 ],
               }),
@@ -15890,7 +15864,6 @@ function Dn({
               e.features,
               e.notes,
               e.paymentTerms,
-              e.contactName,
               e.contactPhone,
             ].join(` `),
           ),
@@ -17476,25 +17449,6 @@ function Dn({
                               }),
                             ],
                           }),
-                          (0, p.jsxs)(`div`, {
-                            children: [
-                              (0, p.jsx)(`dt`, { children: l(`رقم المالك`) }),
-                              (0, p.jsx)(`dd`, {
-                                children: (0, p.jsx)(hn, {
-                                  phone: e.ownerPhone,
-                                }),
-                              }),
-                            ],
-                          }),
-                          e.contactName &&
-                            (0, p.jsxs)(`div`, {
-                              children: [
-                                (0, p.jsx)(`dt`, {
-                                  children: l(`اسم المالك أو مسؤول المشروع`),
-                                }),
-                                (0, p.jsx)(`dd`, { children: e.contactName }),
-                              ],
-                            }),
                           e.contactPhone &&
                             (0, p.jsxs)(`div`, {
                               children: [
