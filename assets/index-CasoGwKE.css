@@ -21,3 +21,22 @@
 
 .property-plan-fields{border:0;padding:0;min-inline-size:0}
 .property-plan-fields[hidden]{display:none}
+
+.workspace-fold { padding: .7rem; border: 1px solid var(--line); border-radius: .6rem; }
+.workspace-fold > summary { cursor: pointer; font-weight: 700; }
+.workspace-fold[open] > summary { margin-block-end: .65rem; }
+.client-preferences { margin-block: 1rem; }
+.client-property-matches { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.client-property-matches > li { display: flex; flex-wrap: wrap; gap: .35rem .7rem; padding: .5rem; border-block-end: 1px solid var(--line); }
+
+.property-extra-fields { margin-block: 1rem; }
+.property-extra-fields:not([open]) > :not(summary) { display: none; }
+.property-extra-fields .property-form-section { margin-block-start: .85rem; }
+
+.client-stage-filter { display:inline-grid; gap:.35rem; width:max-content; margin-block:1rem; }
+.campaign-outcomes { display:flex; flex-wrap:wrap; gap:.6rem; }
+.campaign-outcomes > div { min-width:6rem; border:1px solid var(--line); padding:.5rem .75rem; border-radius:.5rem; }
+.campaign-outcomes dd { margin:0; font-size:1.25rem; font-weight:700; }
+
+.property-duplicate-list { display:grid; gap:.5rem; list-style:none; padding:0; }
+.property-duplicate-list li { display:flex; flex-wrap:wrap; gap:.5rem; border-block-end:1px solid var(--line); padding-block:.45rem; }

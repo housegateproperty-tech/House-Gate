@@ -13100,6 +13100,35 @@ var b = `house-gate-language`,
     "مفيش مناطق مضافة لسه.": `No districts added yet.`,
     "نقل العقارات وحذف المنطقة": `Move properties and delete`,
     "إدارة الفريق": `Team management`,
+    "متابعات النهارده": "Today's follow-ups",
+    "النهارده": "Today",
+    "متأخرة": "Overdue",
+    "كل المتابعات المستحقة": "All due follow-ups",
+    "مفيش متابعات مستحقة في القائمة دي.": "No due follow-ups in this list.",
+    "عقارات مناسبة": "Matching properties",
+    "مواصفات العقار المطلوب": "Property preferences",
+    "أي اختيار": "Any",
+    "أقصى ميزانية (ج.م)": "Maximum budget (EGP)",
+    "أقل مساحة (م²)": "Minimum area (m²)",
+    "سجّل مواصفات العميل عشان تظهر العقارات المناسبة.": "Add the client's preferences to see matching properties.",
+    "تعذّر تحميل العقارات المتاحة.": "Could not load the available properties.",
+    "مفيش عقارات متاحة مطابقة للمواصفات.": "No available properties match these preferences.",
+    "اكتب مبلغ أو مساحة صحيحة أكبر من صفر.": "Enter a valid whole amount greater than zero.",
+    "تفاصيل إضافية": "Additional details",
+    "مرحلة العميل": "Client stage",
+    "جديد": "New",
+    "تم التواصل": "Contacted",
+    "معاينة": "Viewing",
+    "تم البيع": "Sold",
+    "كل المراحل": "All stages",
+    "التسجيلات": "Registrations",
+    "وصلوا للمعاينة": "Reached viewing",
+    "المبيعات": "Sales",
+    "المعاينات والمبيعات بتتحسب لأول حملة سجل فيها العميل.": "Viewings and sales are attributed to the client's first recorded campaign.",
+    "في عقارات شبه اللي بتضيفه": "Similar properties found",
+    "راجع العقارات دي قبل الحفظ. لو الوحدة مختلفة، تقدر تكمّل.": "Review these properties before saving. You can continue if this is a different unit.",
+    "ارجع للمراجعة": "Back to review",
+    "كمّل الحفظ": "Save anyway",
     "صاحب حساب الإدارة الرئيسي": `Primary administrator`,
     "{total} من ٦ حسابات · المدير يقدر يتابع العقارات والعملاء والحملات.": `{total} of 6 accounts · Managers can oversee properties, clients and campaigns.`,
     "{total} من ٦ حسابات · المحرّر يضيف ويعدّل، وحساب العرض يطّلع على العقارات.": `{total} of 6 accounts · Editors can add and edit properties. Viewers can browse.`,
@@ -15016,6 +15045,11 @@ function wn(e, t) {
     longitude: r?.longitude ?? null,
   };
 }
+function revealPropertyField(field) {
+  for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+    if (parent instanceof HTMLDetailsElement) parent.open = true;
+  }
+}
 function Tn({
   record: e,
   draft: t,
@@ -15065,7 +15099,13 @@ function Tn({
     const form = e.currentTarget;
     recordPropertyDraft(draftKey, form, installments);
     validatePropertyAmounts(form, a);
-    if (!y && form.reportValidity()) r(form);
+    if (y) {
+      const coordinates = form.elements.coordinates;
+      revealPropertyField(coordinates);
+      coordinates.focus();
+      return;
+    }
+    if (form.reportValidity()) r(form);
   }
   return (0, p.jsxs)(`form`, {
     ref: formRef,
@@ -15073,6 +15113,7 @@ function Tn({
       event.target.setCustomValidity?.("");
       recordPropertyDraft(draftKey, event.currentTarget, installments);
     },
+    onInvalidCapture:event=>revealPropertyField(event.target),
     onSubmit: x,
     children: [
       (0, p.jsxs)(`div`, {
@@ -15090,7 +15131,7 @@ function Tn({
               }),
             ],
           }),
-          (0, p.jsxs)(`label`, {
+          e && (0, p.jsxs)(`label`, {
             children: [
               a(`كود العقار`),
               (0, p.jsx)(`input`, {
@@ -15197,271 +15238,280 @@ function Tn({
           }),
           (0, p.jsxs)(`label`, {
             children: [
-              a(`الدور`),
+              a(`السعر الرئيسي (ج.م)`),
               (0, p.jsx)(`input`, {
-                name: `floor`,
-                maxLength: 40,
-                defaultValue: o?.floor ?? ``,
-              }),
-            ],
-          }),
-          (0, p.jsxs)(`label`, {
-            className: `wide`,
-            children: [
-              a(`رابط الصور على Google Drive`),
-              (0, p.jsx)(`input`, {
-                name: `driveUrl`,
-                type: `url`,
-                dir: `ltr`,
-                maxLength: 1e3,
-                placeholder: `https://drive.google.com/…`,
-                defaultValue: o?.driveUrl ?? ``,
-              }),
-            ],
-          }),
-          (0, p.jsxs)(`label`, {
-            className: `wide`,
-            children: [
-              a(`ملاحظات`),
-              (0, p.jsx)(`textarea`, {
-                name: `notes`,
-                rows: 3,
-                maxLength: 3e3,
-                defaultValue: o?.notes,
+                name: `price`,
+                inputMode: `decimal`,
+                maxLength: 24,
+                defaultValue: o?.price ?? ``,
               }),
             ],
           }),
         ],
       }),
-      (0, p.jsxs)(`fieldset`, {
-        className: `property-form-section`,
-        children: [
-          (0, p.jsx)(`legend`, { children: a(`الأسعار وطريقة الدفع`) }),
-          (0, p.jsxs)(`div`, {
-            className: `form-grid`,
+      p.jsxs("details",{
+        className:"workspace-fold property-extra-fields",
+        open: e ? true : undefined,
+        children:[
+          p.jsx("summary",{children:a("تفاصيل إضافية")}),
+          p.jsxs("div",{className:"form-grid",children:[
+            (0, p.jsxs)(`label`, {
+              children: [
+                a(`الدور`),
+                (0, p.jsx)(`input`, {
+                  name: `floor`,
+                  maxLength: 40,
+                  defaultValue: o?.floor ?? ``,
+                }),
+              ],
+            }),
+            (0, p.jsxs)(`label`, {
+              className: `wide`,
+              children: [
+                a(`رابط الصور على Google Drive`),
+                (0, p.jsx)(`input`, {
+                  name: `driveUrl`,
+                  type: `url`,
+                  dir: `ltr`,
+                  maxLength: 1e3,
+                  placeholder: `https://drive.google.com/…`,
+                  defaultValue: o?.driveUrl ?? ``,
+                }),
+              ],
+            }),
+            (0, p.jsxs)(`label`, {
+              className: `wide`,
+              children: [
+                a(`ملاحظات`),
+                (0, p.jsx)(`textarea`, {
+                  name: `notes`,
+                  rows: 3,
+                  maxLength: 3e3,
+                  defaultValue: o?.notes,
+                }),
+              ],
+            }),
+          ]}),
+          (0, p.jsxs)(`fieldset`, {
+            className: `property-form-section`,
             children: [
-              (0, p.jsxs)(`label`, {
+              (0, p.jsx)(`legend`, { children: a(`الأسعار وطريقة الدفع`) }),
+              (0, p.jsxs)(`div`, {
+                className: `form-grid`,
                 children: [
-                  a(`السعر الرئيسي (ج.م)`),
-                  (0, p.jsx)(`input`, {
-                    name: `price`,
-                    inputMode: `decimal`,
-                    maxLength: 24,
-                    defaultValue: o?.price ?? ``,
+                  pn.filter(({ field }) => field !== "installmentPrice").map(({ field: e, label: t }) =>
+                    (0, p.jsxs)(
+                      `label`,
+                      {
+                        children: [
+                          a(t),
+                          ` (`,
+                          a(`ج.م`),
+                          `)`,
+                          (0, p.jsx)(`input`, {
+                            name: e,
+                            inputMode: `decimal`,
+                                maxLength: 24,
+                            defaultValue: o?.[e] ?? ``,
+                          }),
+                        ],
+                      },
+                      e,
+                    ),
+                  ),
+                  p.jsx(PropertyInstallments, {
+                    enabled: installments, onToggle: toggleInstallments, plans,
+                    onChange: changePlan, legacyPrice: o?.installmentPrice, translate: a,
                   }),
-                ],
-              }),
-              pn.filter(({ field }) => field !== "installmentPrice").map(({ field: e, label: t }) =>
-                (0, p.jsxs)(
-                  `label`,
-                  {
+                  (0, p.jsxs)(`label`, {
+                    className: `wide`,
                     children: [
-                      a(t),
-                      ` (`,
-                      a(`ج.م`),
-                      `)`,
+                      a(`طريقة الدفع`),
                       (0, p.jsx)(`input`, {
-                        name: e,
-                        inputMode: `decimal`,
-                            maxLength: 24,
-                        defaultValue: o?.[e] ?? ``,
+                        name: `paymentTerms`,
+                        maxLength: 160,
+                        defaultValue: o?.paymentTerms ?? ``,
+                        placeholder: a(`مثال: مقدم ٢٠٪ وتقسيط ١٢ شهر`),
                       }),
                     ],
-                  },
-                  e,
+                  }),
+                ],
+              }),
+            ],
+          }),
+          (0, p.jsxs)(`fieldset`, {
+            className: `property-form-section`,
+            children: [
+              (0, p.jsx)(`legend`, { children: a(`مواصفات العقار`) }),
+              (0, p.jsxs)(`div`, {
+                className: `form-grid`,
+                children: [
+                  (0, p.jsxs)(`label`, {
+                    children: [
+                      a(`عدد غرف النوم`),
+                      (0, p.jsx)(`input`, {
+                        name: `bedrooms`,
+                        inputMode: `numeric`,
+                        pattern: `[0-9٠-٩۰-۹]{1,2}`,
+                        maxLength: 2,
+                        defaultValue: o?.bedrooms ?? ``,
+                      }),
+                    ],
+                  }),
+                  (0, p.jsxs)(`label`, {
+                    children: [
+                      a(`عدد الحمامات`),
+                      (0, p.jsx)(`input`, {
+                        name: `bathrooms`,
+                        inputMode: `numeric`,
+                        pattern: `[0-9٠-٩۰-۹]{1,2}`,
+                        maxLength: 2,
+                        defaultValue: o?.bathrooms ?? ``,
+                      }),
+                    ],
+                  }),
+                  (0, p.jsxs)(`label`, {
+                    className: `wide`,
+                    children: [
+                      a(`التشطيب`),
+                      (0, p.jsx)(`input`, {
+                        name: `finishing`,
+                        dir: `auto`,
+                        maxLength: 80,
+                        placeholder: a(`مثال: نص تشطيب`),
+                        defaultValue: o?.finishing ?? ``,
+                      }),
+                    ],
+                  }),
+                  (0, p.jsxs)(`label`, {
+                    className: `wide`,
+                    children: [
+                      a(`المميزات`),
+                      (0, p.jsx)(`textarea`, {
+                        name: `features`,
+                        dir: `auto`,
+                        rows: 3,
+                        maxLength: 1e3,
+                        placeholder: a(`مثال: غرفة ماستر، بلكونتين، جاردن ٣٠ م²`),
+                        defaultValue: o?.features ?? ``,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+          (0, p.jsxs)(`fieldset`, {
+            className: `property-form-section`,
+            children: [
+              (0, p.jsx)(`legend`, { children: a(`بيانات التواصل`) }),
+              (0, p.jsxs)(`div`, {
+                className: `form-grid`,
+                children: [
+                  e && (0, p.jsxs)(`label`, {
+                    children: [
+                      a(`اسم المالك أو مسؤول المشروع`),
+                      (0, p.jsx)(`input`, {
+                        name: `contactName`,
+                        maxLength: 100,
+                        defaultValue: o?.contactName ?? ``,
+                      }),
+                    ],
+                  }),
+                  (0, p.jsxs)(`label`, {
+                    children: [
+                      a(`رقم التواصل`),
+                      (0, p.jsx)(`input`, {
+                        name: `contactPhone`,
+                        type: `tel`,
+                        dir: `ltr`,
+                        maxLength: 32,
+                        defaultValue: o?.contactPhone ?? ``,
+                      }),
+                    ],
+                  }),
+                  (0, p.jsxs)(`label`, {
+                    children: [
+                      a(`الموظف المسؤول`),
+                      (0, p.jsx)(`input`, {
+                        name: `assignedEmployee`,
+                        dir: `auto`,
+                        maxLength: 100,
+                        placeholder: a(`الشركة كلها`),
+                        defaultValue: o?.assignedEmployee ?? ``,
+                      }),
+                    ],
+                  }),
+                  e && (0, p.jsxs)(`label`, {
+                    children: [
+                      a(`رقم المالك`),
+                      (0, p.jsx)(`input`, {
+                        name: `ownerPhone`,
+                        type: `tel`,
+                        dir: `ltr`,
+                        maxLength: 32,
+                        defaultValue: o?.ownerPhone ?? ``,
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+            ],
+          }),
+          (0, p.jsxs)(`fieldset`, {
+            className: `property-form-section property-location`,
+            children: [
+              (0, p.jsx)(`legend`, { children: a(`موقع العقار على الخريطة`) }),
+              (0, p.jsxs)(`label`, {
+                children: [
+                  a(`الإحداثيات`),
+                  (0, p.jsx)(`input`, {
+                    name: `coordinates`,
+                    type: `text`,
+                    dir: `ltr`,
+                    maxLength: 48,
+                    placeholder: `30.110000, 31.610000`,
+                    value: m,
+                    onChange: (e) => h(e.target.value),
+                    "aria-describedby": b,
+                    "aria-invalid": y,
+                  }),
+                ],
+              }),
+              (0, p.jsx)(`p`, {
+                id: b,
+                className: y ? `form-error` : `field-hint`,
+                children: a(
+                  y
+                    ? `حدّد موقع العقار بإحداثيين صحيحين.`
+                    : `الصق الإحداثيات أو اختار موقع العقار على الخريطة.`,
                 ),
-              ),
-              p.jsx(PropertyInstallments, {
-                enabled: installments, onToggle: toggleInstallments, plans,
-                onChange: changePlan, legacyPrice: o?.installmentPrice, translate: a,
               }),
-              (0, p.jsxs)(`label`, {
-                className: `wide`,
+              (0, p.jsxs)(`button`, {
+                type: `button`,
+                className: `button secondary`,
+                "aria-expanded": g,
+                onClick: () => _(!g),
                 children: [
-                  a(`طريقة الدفع`),
-                  (0, p.jsx)(`input`, {
-                    name: `paymentTerms`,
-                    maxLength: 160,
-                    defaultValue: o?.paymentTerms ?? ``,
-                    placeholder: a(`مثال: مقدم ٢٠٪ وتقسيط ١٢ شهر`),
-                  }),
+                  (0, p.jsx)(Te, { size: 16, "aria-hidden": `true` }),
+                  a(g ? `إخفاء الخريطة` : `حدّد على الخريطة`),
                 ],
               }),
+              g &&
+                (0, p.jsx)(d.Suspense, {
+                  fallback: (0, p.jsx)(`p`, {
+                    role: `status`,
+                    children: a(`جاري تحميل الخريطة…`),
+                  }),
+                  children: (0, p.jsx)(tn, {
+                    mode: `picker`,
+                    point: v,
+                    t: a,
+                    onPick: (e) => h(ct(e)),
+                  }),
+                }),
             ],
           }),
-        ],
-      }),
-      (0, p.jsxs)(`fieldset`, {
-        className: `property-form-section`,
-        children: [
-          (0, p.jsx)(`legend`, { children: a(`مواصفات العقار`) }),
-          (0, p.jsxs)(`div`, {
-            className: `form-grid`,
-            children: [
-              (0, p.jsxs)(`label`, {
-                children: [
-                  a(`عدد غرف النوم`),
-                  (0, p.jsx)(`input`, {
-                    name: `bedrooms`,
-                    inputMode: `numeric`,
-                    pattern: `[0-9٠-٩۰-۹]{1,2}`,
-                    maxLength: 2,
-                    defaultValue: o?.bedrooms ?? ``,
-                  }),
-                ],
-              }),
-              (0, p.jsxs)(`label`, {
-                children: [
-                  a(`عدد الحمامات`),
-                  (0, p.jsx)(`input`, {
-                    name: `bathrooms`,
-                    inputMode: `numeric`,
-                    pattern: `[0-9٠-٩۰-۹]{1,2}`,
-                    maxLength: 2,
-                    defaultValue: o?.bathrooms ?? ``,
-                  }),
-                ],
-              }),
-              (0, p.jsxs)(`label`, {
-                className: `wide`,
-                children: [
-                  a(`التشطيب`),
-                  (0, p.jsx)(`input`, {
-                    name: `finishing`,
-                    dir: `auto`,
-                    maxLength: 80,
-                    placeholder: a(`مثال: نص تشطيب`),
-                    defaultValue: o?.finishing ?? ``,
-                  }),
-                ],
-              }),
-              (0, p.jsxs)(`label`, {
-                className: `wide`,
-                children: [
-                  a(`المميزات`),
-                  (0, p.jsx)(`textarea`, {
-                    name: `features`,
-                    dir: `auto`,
-                    rows: 3,
-                    maxLength: 1e3,
-                    placeholder: a(`مثال: غرفة ماستر، بلكونتين، جاردن ٣٠ م²`),
-                    defaultValue: o?.features ?? ``,
-                  }),
-                ],
-              }),
-            ],
-          }),
-        ],
-      }),
-      (0, p.jsxs)(`fieldset`, {
-        className: `property-form-section`,
-        children: [
-          (0, p.jsx)(`legend`, { children: a(`بيانات التواصل`) }),
-          (0, p.jsxs)(`div`, {
-            className: `form-grid`,
-            children: [
-              e && (0, p.jsxs)(`label`, {
-                children: [
-                  a(`اسم المالك أو مسؤول المشروع`),
-                  (0, p.jsx)(`input`, {
-                    name: `contactName`,
-                    maxLength: 100,
-                    defaultValue: o?.contactName ?? ``,
-                  }),
-                ],
-              }),
-              (0, p.jsxs)(`label`, {
-                children: [
-                  a(`رقم التواصل`),
-                  (0, p.jsx)(`input`, {
-                    name: `contactPhone`,
-                    type: `tel`,
-                    dir: `ltr`,
-                    maxLength: 32,
-                    defaultValue: o?.contactPhone ?? ``,
-                  }),
-                ],
-              }),
-              (0, p.jsxs)(`label`, {
-                children: [
-                  a(`الموظف المسؤول`),
-                  (0, p.jsx)(`input`, {
-                    name: `assignedEmployee`,
-                    dir: `auto`,
-                    maxLength: 100,
-                    placeholder: a(`الشركة كلها`),
-                    defaultValue: o?.assignedEmployee ?? ``,
-                  }),
-                ],
-              }),
-              e && (0, p.jsxs)(`label`, {
-                children: [
-                  a(`رقم المالك`),
-                  (0, p.jsx)(`input`, {
-                    name: `ownerPhone`,
-                    type: `tel`,
-                    dir: `ltr`,
-                    maxLength: 32,
-                    defaultValue: o?.ownerPhone ?? ``,
-                  }),
-                ],
-              }),
-            ],
-          }),
-        ],
-      }),
-      (0, p.jsxs)(`fieldset`, {
-        className: `property-form-section property-location`,
-        children: [
-          (0, p.jsx)(`legend`, { children: a(`موقع العقار على الخريطة`) }),
-          (0, p.jsxs)(`label`, {
-            children: [
-              a(`الإحداثيات`),
-              (0, p.jsx)(`input`, {
-                name: `coordinates`,
-                type: `text`,
-                dir: `ltr`,
-                maxLength: 48,
-                placeholder: `30.110000, 31.610000`,
-                value: m,
-                onChange: (e) => h(e.target.value),
-                "aria-describedby": b,
-                "aria-invalid": y,
-              }),
-            ],
-          }),
-          (0, p.jsx)(`p`, {
-            id: b,
-            className: y ? `form-error` : `field-hint`,
-            children: a(
-              y
-                ? `حدّد موقع العقار بإحداثيين صحيحين.`
-                : `الصق الإحداثيات أو اختار موقع العقار على الخريطة.`,
-            ),
-          }),
-          (0, p.jsxs)(`button`, {
-            type: `button`,
-            className: `button secondary`,
-            "aria-expanded": g,
-            onClick: () => _(!g),
-            children: [
-              (0, p.jsx)(Te, { size: 16, "aria-hidden": `true` }),
-              a(g ? `إخفاء الخريطة` : `حدّد على الخريطة`),
-            ],
-          }),
-          g &&
-            (0, p.jsx)(d.Suspense, {
-              fallback: (0, p.jsx)(`p`, {
-                role: `status`,
-                children: a(`جاري تحميل الخريطة…`),
-              }),
-              children: (0, p.jsx)(tn, {
-                mode: `picker`,
-                point: v,
-                t: a,
-                onPick: (e) => h(ct(e)),
-              }),
-            }),
         ],
       }),
       i,
@@ -15497,6 +15547,10 @@ function En({ locations: e, busy: t, error: n, onBack: r, save: i, t: a }) {
           details.scrollIntoView({ block: "nearest" });
         }
         h(a("راجع الحقول المطلوبة في الوحدة {number}.", { number: index + 1 }));
+        if (coordinates.trim() && item.latitude === null) {
+          revealPropertyField(form.elements.coordinates);
+          form.elements.coordinates.focus();
+        }
         form.reportValidity();
         return;
       }
@@ -15671,6 +15725,59 @@ function En({ locations: e, busy: t, error: n, onBack: r, save: i, t: a }) {
         ],
       });
 }
+function comparablePropertyText(value) {
+  return qe(Je(String(value ?? "")).normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," "));
+}
+function driveResource(value) {
+  try {
+    const url = new URL(value);
+    if (url.hostname !== "drive.google.com") return "";
+    const path = url.pathname.match(/\/(?:folders|d)\/([^/]+)/);
+    return path?.[1] ?? url.searchParams.get("id") ?? "";
+  } catch {
+    return "";
+  }
+}
+function similarProperty(first, second) {
+  const normalize = comparablePropertyText;
+  if (normalize(first.city) !== normalize(second.city)
+      || normalize(first.district) !== normalize(second.district)
+      || normalize(first.kind) !== normalize(second.kind)) return false;
+  const floor = normalize(first.floor);
+  const otherFloor = normalize(second.floor);
+  if (floor && otherFloor && floor !== otherFloor) return false;
+  const area = Number(first.area);
+  const otherArea = Number(second.area);
+  if (!(area > 0 && otherArea > 0 && Math.abs(area - otherArea) <= Math.max(2, Math.min(area,otherArea) * .02))) return false;
+  const link = driveResource(first.driveUrl);
+  if (link && link === driveResource(second.driveUrl)) return true;
+  const title = normalize(first.title);
+  const otherTitle = normalize(second.title);
+  if (title && title === otherTitle) return true;
+  const tokens = new Set(title.split(" ").filter(token => token.length > 2));
+  const otherTokens = new Set(otherTitle.split(" ").filter(token => token.length > 2));
+  const shared = [...tokens].filter(token=>otherTokens.has(token)).length;
+  return shared >= 3 && shared / new Set([...tokens,...otherTokens]).size >= .75;
+}
+function possiblePropertyDuplicates(payload, inventory) {
+  const incoming = payload.action === "create_properties" ? payload.properties
+    : payload.action === "save_property" && !payload.property.id ? [payload.property] : [];
+  const candidates = [];
+  const seen = new Set();
+  for (const [index, property] of incoming.entries()) {
+    for (const record of inventory) {
+      if (!seen.has(record.id) && similarProperty(property,record)) {
+        seen.add(record.id);
+        candidates.push({record,unit:incoming.length > 1 ? index+1 : null});
+      }
+    }
+    for (let previous=0;previous<index;previous++) {
+      if (similarProperty(property,incoming[previous])) candidates.push({record:incoming[previous],unit:index+1,otherUnit:previous+1});
+    }
+  }
+  return candidates;
+}
+
 function Dn({
   user: e,
   initial: t,
@@ -15692,6 +15799,7 @@ function Dn({
     [C, te] = (0, d.useState)(`light`),
     [ne, re] = (0, d.useState)(o),
     [w, ie] = (0, d.useState)(null),
+    [duplicatePrompt, setDuplicatePrompt] = d.useState(null),
     [ae, oe] = (0, d.useState)([]),
     [se, ce] = (0, d.useState)(``),
     [le, T] = (0, d.useState)(``),
@@ -15774,14 +15882,22 @@ function Dn({
     (Et(), g(e), v(`list`), ee(!1));
   }
   function j(e) {
-    ft || (A(``), ie(e));
+    ft || (A(``), ie(e), setDuplicatePrompt(null));
   }
-  async function Ot(e) {
+  async function Ot(e, confirmed = false) {
     if (!Ct.current) {
       if (ne) {
         A(`دي معاينة تجريبية. اخرج منها عشان تحفظ بيانات حقيقية.`);
         return;
       }
+      if (!confirmed) {
+        const candidates = possiblePropertyDuplicates(e, f.properties);
+        if (candidates.length) {
+          setDuplicatePrompt({payload:e,candidates});
+          return;
+        }
+      }
+      setDuplicatePrompt(null);
       ((Ct.current = !0), (wt.current += 1), pt(!0), A(``));
       try {
         let t = await i({
@@ -17823,6 +17939,26 @@ function Dn({
                 }),
               });
         })(),
+      duplicatePrompt && p.jsx(yn,{
+        title:l("في عقارات شبه اللي بتضيفه"),t:l,onClose:()=>setDuplicatePrompt(null),
+        children:p.jsxs(p.Fragment,{children:[
+          p.jsx("p",{children:l("راجع العقارات دي قبل الحفظ. لو الوحدة مختلفة، تقدر تكمّل.")}),
+          p.jsx("ul",{className:"property-duplicate-list",children:duplicatePrompt.candidates.map(({record,unit,otherUnit},index)=>
+            p.jsxs("li",{children:[
+              unit && p.jsx("span",{children:l("الوحدة {number}",{number:unit})}),
+              otherUnit && p.jsx("span",{children:l("الوحدة {number}",{number:otherUnit})}),
+              p.jsx("strong",{dir:"auto",children:record.title}),
+              record.code && p.jsx("bdi",{children:record.code}),
+              p.jsx("span",{dir:"auto",children:[an(record.city,l)," · ",an(record.district,l)," · ",record.area," ",l("م²")]}),
+              record.floor && p.jsx("span",{dir:"auto",children:record.floor}),
+              record.status && p.jsx(Sn,{status:record.status,t:l}),
+            ]},index))}),
+          p.jsxs("div",{className:"modal-actions",children:[
+            p.jsx("button",{type:"button",className:"button secondary",onClick:()=>setDuplicatePrompt(null),children:l("ارجع للمراجعة")}),
+            p.jsx("button",{type:"button",className:"button primary",onClick:()=>void Ot(duplicatePrompt.payload,true),children:l("كمّل الحفظ")}),
+          ]}),
+        ]}),
+      }, "duplicates"),
       ht &&
         (0, p.jsxs)(`div`, {
           className: `toast`,
@@ -29431,6 +29567,8 @@ function Zc() {
               {
                 user: ee.workspace.user,
                 members: ee.workspace.members,
+                initialLocations: ee.workspace.locations,
+                inventoryRequest: Kc,
                 initialLanguage: S,
                 signOut: n,
                 back: t,

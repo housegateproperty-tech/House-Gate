@@ -1,8 +1,594 @@
 import { createScreenshotInput } from "./client-screenshots-v4.js";
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./zip.js-B5icN-xD.js","./index-wykoeDUA.js","./index-CasoGwKE.css"])))=>i.map(i=>d[i]);
-import{_ as e,c as t,f as n,g as r,h as i,i as a,m as o,n as s,o as c,p as l,r as u,s as d,t as f,v as p}from"./index-wykoeDUA.js";var m=p(),ScreenshotInput=createScreenshotInput(m),h={chat:`housegate-chat-analysis`,campaigns:`housegate-meta-leads`},g=class extends Error{};async function _(e,t,n,r){let{data:{session:i}}=await u.auth.getSession();if(!i)throw new g(`forbidden`);let a=new URL(`${f}/functions/v1/${h[e]}`);a.search=t.toString();let o=await fetch(a,{method:`POST`,headers:{authorization:`Bearer ${i.access_token}`,apikey:s},body:n,signal:r,cache:`no-store`}),c=await o.json().catch(()=>({}));if(!o.ok)throw new g(typeof c.code==`string`?c.code:`service_unavailable`);return c}var v=e(),y={name:``,page_id:``,form_id:``,meta_campaign_id:``,staff_emails:[]},b={assigned:`اتوزّع`,existing:`عميل موجود`,no_phone:`رقم التواصل ناقص`,multiple_clients:`الرقم مسجّل لأكتر من عميل`,no_active_staff:`مفيش موظف متاح للتوزيع`};function x({t:e}){let[t,n]=(0,m.useState)(),[r,i]=(0,m.useState)(),[a,o]=(0,m.useState)(0),[s,c]=(0,m.useState)(0),[l,d]=(0,m.useState)(),[f,p]=(0,m.useState)(!1),[h,x]=(0,m.useState)(!0),[S,C]=(0,m.useState)(``),[w,T]=(0,m.useState)(``),[E,D]=(0,m.useState)(),[O,k]=(0,m.useState)(),A=t?.campaigns.find(e=>e.id===r);(0,m.useEffect)(()=>{let e=new AbortController;return x(!0),C(``),(async()=>{try{let{data:t,error:i}=await u.rpc(`housegate_campaign_console_v1`,{selected_id:r??null,page_offset:a}).abortSignal(e.signal);if(e.signal.aborted)return;if(i)throw i;n(t)}catch{e.signal.aborted||C(`تعذر تحميل الحملات.`)}finally{e.signal.aborted||x(!1)}})(),()=>e.abort()},[r,a,s]),(0,m.useEffect)(()=>{if(k(void 0),D(void 0),!r)return;let e=new AbortController,t=new Blob([JSON.stringify({action:`status`,campaignId:r})],{type:`application/json`});return _(`campaigns`,new URLSearchParams({mode:`admin`}),t,e.signal).then(t=>{e.signal.aborted||k(t)}).catch(()=>{}),()=>e.abort()},[r,A?.page_id,A?.form_id]);function j(e){i(e),d(void 0),o(0),T(``)}async function M(e){if(e.preventDefault(),!(!l||f)){if(!l.staff_emails.length)return C(`اختار موظف واحد على الأقل للتوزيع.`);p(!0),C(``);try{let{data:e,error:t}=await u.rpc(`housegate_save_campaign_v1`,{selected_id:l.id??null,campaign_name:l.name,source_page:l.page_id,source_form:l.form_id,source_campaign:l.meta_campaign_id,recipients:l.staff_emails});if(t)throw t;j(e),c(e=>e+1),T(`تم حفظ الحملة.`)}catch(e){C((e&&typeof e==`object`&&`code`in e?e.code:void 0)===`23505`?`الصفحة والفورم والحملة دول متسجلين بالفعل.`:`تعذر حفظ الحملة. راجع البيانات وحاول تاني.`)}finally{p(!1)}}}async function N(){if(!(!r||f)){p(!0),C(``),T(``);try{let e=new Blob([JSON.stringify({action:`sync`,campaignId:r,after:E??null})],{type:`application/json`}),t=await _(`campaigns`,new URLSearchParams({mode:`admin`}),e);D(t.after),T(t.after?`اتراجعت الدفعة. تقدر تكمل الدفعة اللي بعدها.`:`تمت مراجعة تسجيلات الفورم المتاحة.`),c(e=>e+1)}catch(e){C(e instanceof g&&e.message===`meta_not_configured`?`استيراد التسجيلات محتاج ربط صفحة Meta الأول.`:`تعذر استيراد التسجيلات من Meta. جرّب تاني.`)}finally{p(!1)}}}return(0,v.jsxs)(`section`,{className:`client-form`,"aria-labelledby":`campaign-title`,children:[(0,v.jsxs)(`div`,{className:`client-card-title`,children:[(0,v.jsx)(`h2`,{id:`campaign-title`,children:e(`الحملات الإعلانية`)}),t&&!l&&(0,v.jsx)(`button`,{type:`button`,className:`button primary`,disabled:f,onClick:()=>d(y),children:e(`إضافة حملة`)})]}),S&&(0,v.jsx)(`p`,{role:`alert`,children:e(S)}),w&&(0,v.jsx)(`p`,{role:`status`,children:e(w)}),h&&(0,v.jsx)(`p`,{role:`status`,children:e(`جاري التحميل…`)}),!h&&!t&&(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,onClick:()=>c(e=>e+1),children:e(`حاول تاني`)}),l&&(0,v.jsxs)(`form`,{onSubmit:M,className:`campaign-form`,children:[(0,v.jsxs)(`div`,{className:`client-fields`,children:[(0,v.jsxs)(`label`,{children:[e(`اسم الحملة`),(0,v.jsx)(`input`,{required:!0,maxLength:120,value:l.name,onChange:e=>d({...l,name:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[e(`معرّف صفحة فيسبوك`),(0,v.jsx)(`input`,{required:!0,dir:`ltr`,inputMode:`numeric`,pattern:`[0-9]{3,30}`,value:l.page_id,onChange:e=>d({...l,page_id:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[e(`معرّف فورم الإعلان`),(0,v.jsx)(`input`,{required:!0,dir:`ltr`,inputMode:`numeric`,pattern:`[0-9]{3,30}`,value:l.form_id,onChange:e=>d({...l,form_id:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[e(`معرّف الحملة في Meta (اختياري)`),(0,v.jsx)(`input`,{dir:`ltr`,inputMode:`numeric`,pattern:`[0-9]{3,30}`,value:l.meta_campaign_id,onChange:e=>d({...l,meta_campaign_id:e.target.value})})]})]}),(0,v.jsx)(`p`,{children:e(`حدّد معرّف الحملة لو نفس الفورم مستخدم في أكتر من حملة.`)}),(0,v.jsxs)(`fieldset`,{className:`campaign-staff`,children:[(0,v.jsx)(`legend`,{children:e(`الموظفين المشاركين في التوزيع`)}),t?.staff.length===0&&(0,v.jsx)(`p`,{children:e(`ضيف أعضاء للفريق الأول عشان يتوزع عليهم العملاء.`)}),t?.staff.map(e=>(0,v.jsxs)(`label`,{children:[(0,v.jsx)(`input`,{type:`checkbox`,checked:l.staff_emails.includes(e.email),onChange:t=>{let n=new Set(l.staff_emails);t.target.checked?n.add(e.email):n.delete(e.email),d({...l,staff_emails:[...n]})}}),e.name]},e.email))]}),(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsx)(`button`,{className:`button primary`,type:`submit`,disabled:f,children:e(`حفظ`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,disabled:f,onClick:()=>d(void 0),children:e(`إلغاء`)})]})]}),!l&&t?.campaigns.length===0&&(0,v.jsx)(`p`,{children:e(`لسه مفيش حملات مسجلة.`)}),!l&&!!t?.campaigns.length&&(0,v.jsx)(`div`,{className:`client-fields`,children:(0,v.jsxs)(`label`,{children:[e(`اختار الحملة`),(0,v.jsxs)(`select`,{value:r??``,disabled:f,onChange:e=>j(e.target.value||void 0),children:[(0,v.jsx)(`option`,{value:``,children:e(`اختار الحملة`)}),t?.campaigns.map(e=>(0,v.jsxs)(`option`,{value:e.id,children:[e.name,` (`,e.lead_count,`)`]},e.id))]})]})}),!l&&A&&(0,v.jsxs)(v.Fragment,{children:[(0,v.jsxs)(`div`,{className:`clients-toolbar campaign-actions`,children:[(0,v.jsx)(`button`,{type:`button`,className:`button secondary`,disabled:f,onClick:()=>d({...A,meta_campaign_id:A.meta_campaign_id??``,staff_emails:A.staff_emails.filter(e=>t?.staff.some(t=>t.email===e))}),children:e(`تعديل بيانات الحملة`)}),(0,v.jsx)(`button`,{type:`button`,className:`button primary`,disabled:f||O?.syncConfigured!==!0,onClick:()=>void N(),children:e(f?`جاري الاستيراد…`:E?`استورد الدفعة التالية`:`استورد التسجيلات الموجودة`)}),(0,v.jsx)(`button`,{type:`button`,className:`button secondary`,disabled:h||f,onClick:()=>c(e=>e+1),children:e(`تحديث`)})]}),!O?.webhookConfigured&&(0,v.jsx)(`p`,{children:e(`وصول التسجيلات الجديدة تلقائيًا محتاج تفعيل ربط Meta.`)}),!h&&t?.leads.length===0&&(0,v.jsx)(`p`,{children:e(`لسه مفيش تسجيلات في الحملة دي.`)}),!h&&!!t?.leads.length&&(0,v.jsx)(`div`,{className:`campaign-table-scroll`,children:(0,v.jsxs)(`table`,{className:`campaign-table`,children:[(0,v.jsx)(`thead`,{children:(0,v.jsx)(`tr`,{children:[`اسم العميل`,`رقم التواصل`,`الموظف المسؤول`,`الحالة`].map(t=>(0,v.jsx)(`th`,{children:e(t)},t))})}),(0,v.jsx)(`tbody`,{children:t?.leads.map(n=>(0,v.jsxs)(`tr`,{children:[(0,v.jsx)(`td`,{children:n.name}),(0,v.jsx)(`td`,{children:n.phone&&(0,v.jsx)(`bdi`,{children:n.phone})}),(0,v.jsx)(`td`,{children:t.staff.find(e=>e.email===n.assignee_email)?.name??n.assignee_email??`—`}),(0,v.jsx)(`td`,{children:e(b[n.status]??n.status)})]},n.meta_lead_id))})]})}),A.lead_count>50&&(0,v.jsxs)(`div`,{className:`clients-toolbar campaign-actions`,children:[(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,disabled:a===0||h,onClick:()=>o(e=>e-50),children:e(`السابق`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,disabled:a+50>=A.lead_count||h,onClick:()=>o(e=>e+50),children:e(`التالي`)})]})]})]})}var S=1024*1024,C=9e4,w=10*S,T=`flac,mp3,mp4,mpeg,mpga,m4a,ogg,opus,wav,webm`.split(`,`),E=e=>e.split(`.`).at(-1)?.toLowerCase()??``;function D(){throw Error(`chat_files_invalid`)}async function O(e){let t=[],n=[];function r(e){(!e.size||e.size>10485760||t.length>=16)&&D(),t.push(e)}for(let i of e){let e=E(i.name);if(e===`txt`)i.size>9e4*4&&D(),n.push(await i.text());else if(e===`zip`){i.size>55*S&&D();let{BlobReader:e,ZipReader:o}=await a(async()=>{let{BlobReader:e,ZipReader:t}=await import(`./zip.js-B5icN-xD.js`);return{BlobReader:e,ZipReader:t}},__vite__mapDeps([0,1,2]),import.meta.url),s=new o(new e(i),{useWebWorkers:!1});try{let e=(await s.getEntries()).filter(e=>!e.directory&&!e.filename.startsWith(`__MACOSX/`)),i=e.filter(e=>E(e.filename)===`txt`),a=i.find(e=>/(?:^|\/)_?chat\.txt$/i.test(e.filename))??i[0],o=e.filter(e=>T.includes(E(e.filename)));(o.length+t.length>16||o.reduce((e,t)=>e+t.uncompressedSize,0)>55*S)&&D();for(let e of a?[a,...o]:o){if(e.directory)continue;let t=e===a,i=t?C*4:w;e.uncompressedSize>i&&D();let o=[],s=0;await e.getData(new WritableStream({write(e){s+=e.length,s>i&&D(),o.push(new Uint8Array(e).buffer)}}),{checkSignature:!0}),t?n.push(await new Blob(o).text()):r(new File(o,e.filename.split(/[\\/]/).at(-1)||`voice.ogg`))}}finally{await s.close()}}else T.includes(e)?r(i):D()}let i=n.join(`
+const __vite__mapDeps = (
+  i,
+  m = __vite__mapDeps,
+  d = m.f ||
+    (m.f = [
+      "./zip.js-B5icN-xD.js",
+      "./index-wykoeDUA.js",
+      "./index-CasoGwKE.css",
+    ]),
+) => i.map((i) => d[i]);
+import {
+  _ as e,
+  c as t,
+  f as n,
+  g as r,
+  h as i,
+  i as a,
+  m as o,
+  n as s,
+  o as c,
+  p as l,
+  r as u,
+  s as d,
+  t as f,
+  v as p,
+} from "./index-wykoeDUA.js";
+var m = p(),
+  ScreenshotInput = createScreenshotInput(m),
+  h = { chat: `housegate-chat-analysis`, campaigns: `housegate-meta-leads` },
+  g = class extends Error {};
+async function _(e, t, n, r) {
+  let {
+    data: { session: i },
+  } = await u.auth.getSession();
+  if (!i) throw new g(`forbidden`);
+  let a = new URL(`${f}/functions/v1/${h[e]}`);
+  a.search = t.toString();
+  let o = await fetch(a, {
+      method: `POST`,
+      headers: { authorization: `Bearer ${i.access_token}`, apikey: s },
+      body: n,
+      signal: r,
+      cache: `no-store`,
+    }),
+    c = await o.json().catch(() => ({}));
+  if (!o.ok)
+    throw new g(typeof c.code == `string` ? c.code : `service_unavailable`);
+  return c;
+}
+var v = e(),
+  y = {
+    name: ``,
+    page_id: ``,
+    form_id: ``,
+    meta_campaign_id: ``,
+    staff_emails: [],
+  },
+  b = {
+    assigned: `اتوزّع`,
+    existing: `عميل موجود`,
+    no_phone: `رقم التواصل ناقص`,
+    multiple_clients: `الرقم مسجّل لأكتر من عميل`,
+    no_active_staff: `مفيش موظف متاح للتوزيع`,
+  };
+const clientStages = {new:"جديد",contacted:"تم التواصل",viewing:"معاينة",sold:"تم البيع"};
+function x({ t: e }) {
+  let [t, n] = (0, m.useState)(),
+    [r, i] = (0, m.useState)(),
+    [a, o] = (0, m.useState)(0),
+    [s, c] = (0, m.useState)(0),
+    [l, d] = (0, m.useState)(),
+    [f, p] = (0, m.useState)(!1),
+    [h, x] = (0, m.useState)(!0),
+    [S, C] = (0, m.useState)(``),
+    [w, T] = (0, m.useState)(``),
+    [E, D] = (0, m.useState)(),
+    [O, k] = (0, m.useState)(),
+    A = t?.campaigns.find((e) => e.id === r);
+  ((0, m.useEffect)(() => {
+    let e = new AbortController();
+    return (
+      x(!0),
+      C(``),
+      (async () => {
+        try {
+          let { data: t, error: i } = await u
+            .rpc(`housegate_campaign_console_v1`, {
+              selected_id: r ?? null,
+              page_offset: a,
+            })
+            .abortSignal(e.signal);
+          if (e.signal.aborted) return;
+          if (i) throw i;
+          n(t);
+        } catch {
+          e.signal.aborted || C(`تعذر تحميل الحملات.`);
+        } finally {
+          e.signal.aborted || x(!1);
+        }
+      })(),
+      () => e.abort()
+    );
+  }, [r, a, s]),
+    (0, m.useEffect)(() => {
+      if ((k(void 0), D(void 0), !r)) return;
+      let e = new AbortController(),
+        t = new Blob([JSON.stringify({ action: `status`, campaignId: r })], {
+          type: `application/json`,
+        });
+      return (
+        _(`campaigns`, new URLSearchParams({ mode: `admin` }), t, e.signal)
+          .then((t) => {
+            e.signal.aborted || k(t);
+          })
+          .catch(() => {}),
+        () => e.abort()
+      );
+    }, [r, A?.page_id, A?.form_id]));
+  function j(e) {
+    (i(e), d(void 0), o(0), T(``));
+  }
+  async function M(e) {
+    if ((e.preventDefault(), !(!l || f))) {
+      if (!l.staff_emails.length)
+        return C(`اختار موظف واحد على الأقل للتوزيع.`);
+      (p(!0), C(``));
+      try {
+        let { data: e, error: t } = await u.rpc(`housegate_save_campaign_v1`, {
+          selected_id: l.id ?? null,
+          campaign_name: l.name,
+          source_page: l.page_id,
+          source_form: l.form_id,
+          source_campaign: l.meta_campaign_id,
+          recipients: l.staff_emails,
+        });
+        if (t) throw t;
+        (j(e), c((e) => e + 1), T(`تم حفظ الحملة.`));
+      } catch (e) {
+        C(
+          (e && typeof e == `object` && `code` in e ? e.code : void 0) ===
+            `23505`
+            ? `الصفحة والفورم والحملة دول متسجلين بالفعل.`
+            : `تعذر حفظ الحملة. راجع البيانات وحاول تاني.`,
+        );
+      } finally {
+        p(!1);
+      }
+    }
+  }
+  async function N() {
+    if (!(!r || f)) {
+      (p(!0), C(``), T(``));
+      try {
+        let e = new Blob(
+            [
+              JSON.stringify({
+                action: `sync`,
+                campaignId: r,
+                after: E ?? null,
+              }),
+            ],
+            { type: `application/json` },
+          ),
+          t = await _(`campaigns`, new URLSearchParams({ mode: `admin` }), e);
+        (D(t.after),
+          T(
+            t.after
+              ? `اتراجعت الدفعة. تقدر تكمل الدفعة اللي بعدها.`
+              : `تمت مراجعة تسجيلات الفورم المتاحة.`,
+          ),
+          c((e) => e + 1));
+      } catch (e) {
+        C(
+          e instanceof g && e.message === `meta_not_configured`
+            ? `استيراد التسجيلات محتاج ربط صفحة Meta الأول.`
+            : `تعذر استيراد التسجيلات من Meta. جرّب تاني.`,
+        );
+      } finally {
+        p(!1);
+      }
+    }
+  }
+  return (0, v.jsxs)(`section`, {
+    className: `client-form`,
+    "aria-labelledby": `campaign-title`,
+    children: [
+      (0, v.jsxs)(`div`, {
+        className: `client-card-title`,
+        children: [
+          (0, v.jsx)(`h2`, {
+            id: `campaign-title`,
+            children: e(`الحملات الإعلانية`),
+          }),
+          t &&
+            !l &&
+            (0, v.jsx)(`button`, {
+              type: `button`,
+              className: `button primary`,
+              disabled: f,
+              onClick: () => d(y),
+              children: e(`إضافة حملة`),
+            }),
+        ],
+      }),
+      S && (0, v.jsx)(`p`, { role: `alert`, children: e(S) }),
+      w && (0, v.jsx)(`p`, { role: `status`, children: e(w) }),
+      h && (0, v.jsx)(`p`, { role: `status`, children: e(`جاري التحميل…`) }),
+      !h &&
+        !t &&
+        (0, v.jsx)(`button`, {
+          className: `button secondary`,
+          type: `button`,
+          onClick: () => c((e) => e + 1),
+          children: e(`حاول تاني`),
+        }),
+      l &&
+        (0, v.jsxs)(`form`, {
+          onSubmit: M,
+          className: `campaign-form`,
+          children: [
+            (0, v.jsxs)(`div`, {
+              className: `client-fields`,
+              children: [
+                (0, v.jsxs)(`label`, {
+                  children: [
+                    e(`اسم الحملة`),
+                    (0, v.jsx)(`input`, {
+                      required: !0,
+                      maxLength: 120,
+                      value: l.name,
+                      onChange: (e) => d({ ...l, name: e.target.value }),
+                    }),
+                  ],
+                }),
+                (0, v.jsxs)(`label`, {
+                  children: [
+                    e(`معرّف صفحة فيسبوك`),
+                    (0, v.jsx)(`input`, {
+                      required: !0,
+                      dir: `ltr`,
+                      inputMode: `numeric`,
+                      pattern: `[0-9]{3,30}`,
+                      value: l.page_id,
+                      onChange: (e) => d({ ...l, page_id: e.target.value }),
+                    }),
+                  ],
+                }),
+                (0, v.jsxs)(`label`, {
+                  children: [
+                    e(`معرّف فورم الإعلان`),
+                    (0, v.jsx)(`input`, {
+                      required: !0,
+                      dir: `ltr`,
+                      inputMode: `numeric`,
+                      pattern: `[0-9]{3,30}`,
+                      value: l.form_id,
+                      onChange: (e) => d({ ...l, form_id: e.target.value }),
+                    }),
+                  ],
+                }),
+                (0, v.jsxs)(`label`, {
+                  children: [
+                    e(`معرّف الحملة في Meta (اختياري)`),
+                    (0, v.jsx)(`input`, {
+                      dir: `ltr`,
+                      inputMode: `numeric`,
+                      pattern: `[0-9]{3,30}`,
+                      value: l.meta_campaign_id,
+                      onChange: (e) =>
+                        d({ ...l, meta_campaign_id: e.target.value }),
+                    }),
+                  ],
+                }),
+              ],
+            }),
+            (0, v.jsx)(`p`, {
+              children: e(
+                `حدّد معرّف الحملة لو نفس الفورم مستخدم في أكتر من حملة.`,
+              ),
+            }),
+            (0, v.jsxs)(`fieldset`, {
+              className: `campaign-staff`,
+              children: [
+                (0, v.jsx)(`legend`, {
+                  children: e(`الموظفين المشاركين في التوزيع`),
+                }),
+                t?.staff.length === 0 &&
+                  (0, v.jsx)(`p`, {
+                    children: e(
+                      `ضيف أعضاء للفريق الأول عشان يتوزع عليهم العملاء.`,
+                    ),
+                  }),
+                t?.staff.map((e) =>
+                  (0, v.jsxs)(
+                    `label`,
+                    {
+                      children: [
+                        (0, v.jsx)(`input`, {
+                          type: `checkbox`,
+                          checked: l.staff_emails.includes(e.email),
+                          onChange: (t) => {
+                            let n = new Set(l.staff_emails);
+                            (t.target.checked
+                              ? n.add(e.email)
+                              : n.delete(e.email),
+                              d({ ...l, staff_emails: [...n] }));
+                          },
+                        }),
+                        e.name,
+                      ],
+                    },
+                    e.email,
+                  ),
+                ),
+              ],
+            }),
+            (0, v.jsxs)(`div`, {
+              className: `clients-toolbar`,
+              children: [
+                (0, v.jsx)(`button`, {
+                  className: `button primary`,
+                  type: `submit`,
+                  disabled: f,
+                  children: e(`حفظ`),
+                }),
+                (0, v.jsx)(`button`, {
+                  className: `button secondary`,
+                  type: `button`,
+                  disabled: f,
+                  onClick: () => d(void 0),
+                  children: e(`إلغاء`),
+                }),
+              ],
+            }),
+          ],
+        }),
+      !l &&
+        t?.campaigns.length === 0 &&
+        (0, v.jsx)(`p`, { children: e(`لسه مفيش حملات مسجلة.`) }),
+      !l &&
+        !!t?.campaigns.length &&
+        (0, v.jsx)(`div`, {
+          className: `client-fields`,
+          children: (0, v.jsxs)(`label`, {
+            children: [
+              e(`اختار الحملة`),
+              (0, v.jsxs)(`select`, {
+                value: r ?? ``,
+                disabled: f,
+                onChange: (e) => j(e.target.value || void 0),
+                children: [
+                  (0, v.jsx)(`option`, {
+                    value: ``,
+                    children: e(`اختار الحملة`),
+                  }),
+                  t?.campaigns.map((e) =>
+                    (0, v.jsxs)(
+                      `option`,
+                      {
+                        value: e.id,
+                        children: [e.name, ` (`, e.lead_count, `)`],
+                      },
+                      e.id,
+                    ),
+                  ),
+                ],
+              }),
+            ],
+          }),
+        }),
+      !l &&
+        A &&
+        (0, v.jsxs)(v.Fragment, {
+          children: [
+            v.jsx("dl",{className:"campaign-outcomes",children:[
+              ["التسجيلات",A.lead_count],["وصلوا للمعاينة",A.viewing_count ?? 0],["المبيعات",A.sold_count ?? 0]
+            ].map(([label,value])=>v.jsxs("div",{children:[v.jsx("dt",{children:e(label)}),v.jsx("dd",{children:value})]},label))}),
+            v.jsx("p",{className:"muted",children:e("المعاينات والمبيعات بتتحسب لأول حملة سجل فيها العميل.")}),
+            (0, v.jsxs)(`div`, {
+              className: `clients-toolbar campaign-actions`,
+              children: [
+                (0, v.jsx)(`button`, {
+                  type: `button`,
+                  className: `button secondary`,
+                  disabled: f,
+                  onClick: () =>
+                    d({
+                      ...A,
+                      meta_campaign_id: A.meta_campaign_id ?? ``,
+                      staff_emails: A.staff_emails.filter((e) =>
+                        t?.staff.some((t) => t.email === e),
+                      ),
+                    }),
+                  children: e(`تعديل بيانات الحملة`),
+                }),
+                (0, v.jsx)(`button`, {
+                  type: `button`,
+                  className: `button primary`,
+                  disabled: f || O?.syncConfigured !== !0,
+                  onClick: () => void N(),
+                  children: e(
+                    f
+                      ? `جاري الاستيراد…`
+                      : E
+                        ? `استورد الدفعة التالية`
+                        : `استورد التسجيلات الموجودة`,
+                  ),
+                }),
+                (0, v.jsx)(`button`, {
+                  type: `button`,
+                  className: `button secondary`,
+                  disabled: h || f,
+                  onClick: () => c((e) => e + 1),
+                  children: e(`تحديث`),
+                }),
+              ],
+            }),
+            !O?.webhookConfigured &&
+              (0, v.jsx)(`p`, {
+                children: e(
+                  `وصول التسجيلات الجديدة تلقائيًا محتاج تفعيل ربط Meta.`,
+                ),
+              }),
+            !h &&
+              t?.leads.length === 0 &&
+              (0, v.jsx)(`p`, {
+                children: e(`لسه مفيش تسجيلات في الحملة دي.`),
+              }),
+            !h &&
+              !!t?.leads.length &&
+              (0, v.jsx)(`div`, {
+                className: `campaign-table-scroll`,
+                children: (0, v.jsxs)(`table`, {
+                  className: `campaign-table`,
+                  children: [
+                    (0, v.jsx)(`thead`, {
+                      children: (0, v.jsx)(`tr`, {
+                        children: [
+                          `اسم العميل`,
+                          `رقم التواصل`,
+                          `الموظف المسؤول`,
+                          `الحالة`,
+                          `مرحلة العميل`,
+                        ].map((t) => (0, v.jsx)(`th`, { children: e(t) }, t)),
+                      }),
+                    }),
+                    (0, v.jsx)(`tbody`, {
+                      children: t?.leads.map((n) =>
+                        (0, v.jsxs)(
+                          `tr`,
+                          {
+                            children: [
+                              (0, v.jsx)(`td`, { children: n.name }),
+                              (0, v.jsx)(`td`, {
+                                children:
+                                  n.phone &&
+                                  (0, v.jsx)(`bdi`, { children: n.phone }),
+                              }),
+                              (0, v.jsx)(`td`, {
+                                children:
+                                  t.staff.find(
+                                    (e) => e.email === n.assignee_email,
+                                  )?.name ??
+                                  n.assignee_email ??
+                                  `—`,
+                              }),
+                              (0, v.jsx)(`td`, {
+                                children: e(b[n.status] ?? n.status),
+                              }),
+                              v.jsx("td",{children:n.pipeline_stage ? e(clientStages[n.pipeline_stage] ?? clientStages.new) : "—"}),
+                            ],
+                          },
+                          n.meta_lead_id,
+                        ),
+                      ),
+                    }),
+                  ],
+                }),
+              }),
+            A.lead_count > 50 &&
+              (0, v.jsxs)(`div`, {
+                className: `clients-toolbar campaign-actions`,
+                children: [
+                  (0, v.jsx)(`button`, {
+                    className: `button secondary`,
+                    type: `button`,
+                    disabled: a === 0 || h,
+                    onClick: () => o((e) => e - 50),
+                    children: e(`السابق`),
+                  }),
+                  (0, v.jsx)(`button`, {
+                    className: `button secondary`,
+                    type: `button`,
+                    disabled: a + 50 >= A.lead_count || h,
+                    onClick: () => o((e) => e + 50),
+                    children: e(`التالي`),
+                  }),
+                ],
+              }),
+          ],
+        }),
+    ],
+  });
+}
+var S = 1024 * 1024,
+  C = 9e4,
+  w = 10 * S,
+  T = `flac,mp3,mp4,mpeg,mpga,m4a,ogg,opus,wav,webm`.split(`,`),
+  E = (e) => e.split(`.`).at(-1)?.toLowerCase() ?? ``;
+function D() {
+  throw Error(`chat_files_invalid`);
+}
+async function O(e) {
+  let t = [],
+    n = [];
+  function r(e) {
+    ((!e.size || e.size > 10485760 || t.length >= 16) && D(), t.push(e));
+  }
+  for (let i of e) {
+    let e = E(i.name);
+    if (e === `txt`) (i.size > 9e4 * 4 && D(), n.push(await i.text()));
+    else if (e === `zip`) {
+      i.size > 55 * S && D();
+      let { BlobReader: e, ZipReader: o } = await a(
+          async () => {
+            let { BlobReader: e, ZipReader: t } = await import(
+              `./zip.js-B5icN-xD.js`
+            );
+            return { BlobReader: e, ZipReader: t };
+          },
+          __vite__mapDeps([0, 1, 2]),
+          import.meta.url,
+        ),
+        s = new o(new e(i), { useWebWorkers: !1 });
+      try {
+        let e = (await s.getEntries()).filter(
+            (e) => !e.directory && !e.filename.startsWith(`__MACOSX/`),
+          ),
+          i = e.filter((e) => E(e.filename) === `txt`),
+          a = i.find((e) => /(?:^|\/)_?chat\.txt$/i.test(e.filename)) ?? i[0],
+          o = e.filter((e) => T.includes(E(e.filename)));
+        (o.length + t.length > 16 ||
+          o.reduce((e, t) => e + t.uncompressedSize, 0) > 55 * S) &&
+          D();
+        for (let e of a ? [a, ...o] : o) {
+          if (e.directory) continue;
+          let t = e === a,
+            i = t ? C * 4 : w;
+          e.uncompressedSize > i && D();
+          let o = [],
+            s = 0;
+          (await e.getData(
+            new WritableStream({
+              write(e) {
+                ((s += e.length),
+                  s > i && D(),
+                  o.push(new Uint8Array(e).buffer));
+              },
+            }),
+            { checkSignature: !0 },
+          ),
+            t
+              ? n.push(await new Blob(o).text())
+              : r(
+                  new File(o, e.filename.split(/[\\/]/).at(-1) || `voice.ogg`),
+                ));
+        }
+      } finally {
+        await s.close();
+      }
+    } else T.includes(e) ? r(i) : D();
+  }
+  let i = n
+    .join(
+      `
 
-`).trim();return i.length>9e4&&D(),{chat:i,audio:t}}var k={analysis_not_configured:`تحليل الشات محتاج تفعيل حساب OpenAI في إعدادات الموقع.`,chat_too_long:`الشات أطول من الحد المتاح. اختار الجزء المتعلق بالعميل وحاول تاني.`,chat_files_invalid:`تعذر فتح الملفات. استخدم TXT أو ZIP أو فويس مدعوم لحد ١٠ ميجابايت للملف و١٦ فويس في المرة.`,transcription_failed:`تعذر تفريغ أحد الفويسات. راجع الملف أو جرّب تاني.`,empty_audio:`أحد الفويسات مفيهوش كلام واضح للتفريغ.`,chat_empty:`ارفع شات أو فويس، أو الصق نص المحادثة.`};function A({ t: translate, apply, agentName, clientName }) {
+`,
+    )
+    .trim();
+  return (i.length > 9e4 && D(), { chat: i, audio: t });
+}
+var k = {
+  analysis_not_configured: `تحليل الشات محتاج تفعيل حساب OpenAI في إعدادات الموقع.`,
+  chat_too_long: `الشات أطول من الحد المتاح. اختار الجزء المتعلق بالعميل وحاول تاني.`,
+  chat_files_invalid: `تعذر فتح الملفات. استخدم TXT أو ZIP أو فويس مدعوم لحد ١٠ ميجابايت للملف و١٦ فويس في المرة.`,
+  transcription_failed: `تعذر تفريغ أحد الفويسات. راجع الملف أو جرّب تاني.`,
+  empty_audio: `أحد الفويسات مفيهوش كلام واضح للتفريغ.`,
+  chat_empty: `ارفع شات أو فويس، أو الصق نص المحادثة.`,
+};
+function A({ t: translate, apply, agentName, clientName }) {
   const [chat, setChat] = m.useState("");
   const [voices, setVoices] = m.useState([]);
   const [expanded, setExpanded] = m.useState(false);
@@ -11,7 +597,7 @@ import{_ as e,c as t,f as n,g as r,h as i,i as a,m as o,n as s,o as c,p as l,r a
   const [status, setStatus] = m.useState("");
   const activeTranscription = m.useRef();
   const english = translate("إضافة من شات") === "Add from chat";
-  const localize = (arabic, translated) => english ? translated : arabic;
+  const localize = (arabic, translated) => (english ? translated : arabic);
 
   m.useEffect(() => () => activeTranscription.current?.abort(), []);
 
@@ -35,7 +621,10 @@ import{_ as e,c as t,f as n,g as r,h as i,i as a,m as o,n as s,o as c,p as l,r a
       }
 
       if (imported.chat) appendText(imported.chat);
-      setVoices((current) => [...current, ...imported.audio.map((file) => ({ file }))]);
+      setVoices((current) => [
+        ...current,
+        ...imported.audio.map((file) => ({ file })),
+      ]);
     } catch {
       setError(translate(k.chat_files_invalid));
     } finally {
@@ -44,7 +633,12 @@ import{_ as e,c as t,f as n,g as r,h as i,i as a,m as o,n as s,o as c,p as l,r a
   }
 
   async function transcribeVoices() {
-    if (busy || activeTranscription.current || !voices.some((note) => !note.transcript)) return;
+    if (
+      busy ||
+      activeTranscription.current ||
+      !voices.some((note) => !note.transcript)
+    )
+      return;
 
     const run = new AbortController();
     activeTranscription.current = run;
@@ -57,26 +651,41 @@ import{_ as e,c as t,f as n,g as r,h as i,i as a,m as o,n as s,o as c,p as l,r a
         if (note.transcript) continue;
         const { text: transcript } = await _(
           "chat",
-          new URLSearchParams({ action: "transcribe", format: E(note.file.name) }),
+          new URLSearchParams({
+            action: "transcribe",
+            format: E(note.file.name),
+          }),
           note.file,
           run.signal,
         );
         run.signal.throwIfAborted();
         const lines = text.split("\n");
-        const marker = lines.findIndex((line) => line.toLowerCase().includes(note.file.name.toLowerCase()));
+        const marker = lines.findIndex((line) =>
+          line.toLowerCase().includes(note.file.name.toLowerCase()),
+        );
         const labeled = "[" + note.file.name + "] " + transcript;
         if (marker < 0) lines.push(labeled);
         else lines[marker] += "\n" + labeled;
         text = lines.filter(Boolean).join("\n");
         if (text.length > C) throw new g("chat_too_long");
         setChat(text);
-        setVoices((notes) => notes.map((item, position) => position === index ? { ...item, transcript } : item));
+        setVoices((notes) =>
+          notes.map((item, position) =>
+            position === index ? { ...item, transcript } : item,
+          ),
+        );
       }
-      setStatus(localize("نص الفويسات اتضاف للمحادثة.", "Voice transcripts added to the conversation."));
+      setStatus(
+        localize(
+          "نص الفويسات اتضاف للمحادثة.",
+          "Voice transcripts added to the conversation.",
+        ),
+      );
     } catch (failure) {
       if (!run.signal.aborted) {
         setStatus("");
-        const code = failure instanceof g ? failure.message : "transcription_failed";
+        const code =
+          failure instanceof g ? failure.message : "transcription_failed";
         setError(translate(k[code] ?? k.transcription_failed));
       }
     } finally {
@@ -91,81 +700,280 @@ import{_ as e,c as t,f as n,g as r,h as i,i as a,m as o,n as s,o as c,p as l,r a
     className: "client-import",
     children: [
       v.jsx("button", {
-        type: "button", className: "button secondary", "aria-expanded": expanded, disabled: busy,
-        onClick: () => setExpanded(!expanded), children: translate("إضافة من شات"),
+        type: "button",
+        className: "button secondary",
+        "aria-expanded": expanded,
+        disabled: busy,
+        onClick: () => setExpanded(!expanded),
+        children: translate("إضافة من شات"),
       }),
-      expanded && v.jsxs("div", {
-        className: "client-fields",
-        children: [
-          v.jsxs("label", {
-            className: "client-full-field",
-            children: [
-              translate("ارفع شات أو فويس"),
-              v.jsx("input", {
-                type: "file", multiple: true, disabled: busy,
-                accept: [".txt", ".zip", ...T.map((extension) => "." + extension)].join(","),
-                onChange: (event) => {
-                  const files = Array.from(event.currentTarget.files ?? []);
-                  event.currentTarget.value = "";
-                  if (files.length) void importFiles(files);
-                },
-              }),
-            ],
-          }),
-          v.jsx(ScreenshotInput, {
-            busy, chat, agentName, clientName, english, onBusyChange: setBusy, onText: appendText,
-            onAnalysis: (interest, reason) => apply({ name: "", phone: "", request: "", interest, reason }),
-          }),
-          v.jsxs("label", {
-            className: "client-full-field",
-            children: [
-              translate("نص المحادثة"),
-              v.jsx("textarea", {
-                rows: 5, value: chat, maxLength: C, disabled: busy,
-                onChange: (event) => setChat(event.currentTarget.value),
-              }),
-            ],
-          }),
-          voices.length > 0 && v.jsx("ul", {
-            className: "client-import-voices client-full-field",
-            children: voices.map((note, index) => v.jsxs("li", {
+      expanded &&
+        v.jsxs("div", {
+          className: "client-fields",
+          children: [
+            v.jsxs("label", {
+              className: "client-full-field",
               children: [
-                v.jsxs("div", {
-                  className: "client-card-title",
-                  children: [
-                    v.jsx("span", { dir: "auto", children: note.file.name }),
-                    v.jsx("button", {
-                      type: "button", className: "button secondary", disabled: busy,
-                      onClick: () => setVoices((notes) => notes.filter((_, position) => position !== index)),
-                      children: translate("إزالة الفويس"),
-                    }),
-                  ],
-                }),
-                note.transcript && v.jsxs("details", {
-                  children: [
-                    v.jsx("summary", { children: translate("نص التفريغ") }),
-                    v.jsx("p", { dir: "auto", children: note.transcript }),
-                  ],
+                translate("ارفع شات أو فويس"),
+                v.jsx("input", {
+                  type: "file",
+                  multiple: true,
+                  disabled: busy,
+                  accept: [
+                    ".txt",
+                    ".zip",
+                    ...T.map((extension) => "." + extension),
+                  ].join(","),
+                  onChange: (event) => {
+                    const files = Array.from(event.currentTarget.files ?? []);
+                    event.currentTarget.value = "";
+                    if (files.length) void importFiles(files);
+                  },
                 }),
               ],
-            }, index)),
-          }),
-          voices.some((note) => !note.transcript) && v.jsx("div", {
-            className: "clients-toolbar client-full-field",
-            children: v.jsx("button", {
-              type: "button", className: "button secondary", disabled: busy,
-              onClick: () => void transcribeVoices(),
-              children: localize("فرّغ الفويسات", "Transcribe voice notes"),
             }),
-          }),
-          error && v.jsx("p", { className: "client-full-field", role: "alert", children: error }),
-          status && v.jsx("p", { className: "client-full-field", role: "status", children: status }),
-        ],
-      }),
+            v.jsx(ScreenshotInput, {
+              busy,
+              chat,
+              agentName,
+              clientName,
+              english,
+              onBusyChange: setBusy,
+              onText: appendText,
+              onAnalysis: (interest, reason) =>
+                apply({ name: "", phone: "", request: "", interest, reason }),
+            }),
+            v.jsxs("label", {
+              className: "client-full-field",
+              children: [
+                translate("نص المحادثة"),
+                v.jsx("textarea", {
+                  rows: 5,
+                  value: chat,
+                  maxLength: C,
+                  disabled: busy,
+                  onChange: (event) => setChat(event.currentTarget.value),
+                }),
+              ],
+            }),
+            voices.length > 0 &&
+              v.jsx("ul", {
+                className: "client-import-voices client-full-field",
+                children: voices.map((note, index) =>
+                  v.jsxs(
+                    "li",
+                    {
+                      children: [
+                        v.jsxs("div", {
+                          className: "client-card-title",
+                          children: [
+                            v.jsx("span", {
+                              dir: "auto",
+                              children: note.file.name,
+                            }),
+                            v.jsx("button", {
+                              type: "button",
+                              className: "button secondary",
+                              disabled: busy,
+                              onClick: () =>
+                                setVoices((notes) =>
+                                  notes.filter(
+                                    (_, position) => position !== index,
+                                  ),
+                                ),
+                              children: translate("إزالة الفويس"),
+                            }),
+                          ],
+                        }),
+                        note.transcript &&
+                          v.jsxs("details", {
+                            children: [
+                              v.jsx("summary", {
+                                children: translate("نص التفريغ"),
+                              }),
+                              v.jsx("p", {
+                                dir: "auto",
+                                children: note.transcript,
+                              }),
+                            ],
+                          }),
+                      ],
+                    },
+                    index,
+                  ),
+                ),
+              }),
+            voices.some((note) => !note.transcript) &&
+              v.jsx("div", {
+                className: "clients-toolbar client-full-field",
+                children: v.jsx("button", {
+                  type: "button",
+                  className: "button secondary",
+                  disabled: busy,
+                  onClick: () => void transcribeVoices(),
+                  children: localize("فرّغ الفويسات", "Transcribe voice notes"),
+                }),
+              }),
+            error &&
+              v.jsx("p", {
+                className: "client-full-field",
+                role: "alert",
+                children: error,
+              }),
+            status &&
+              v.jsx("p", {
+                className: "client-full-field",
+                role: "status",
+                children: status,
+              }),
+          ],
+        }),
     ],
   });
 }
-function j({members:e,t}){let[n,r]=(0,m.useState)(),[i,a]=(0,m.useState)(),[o,s]=(0,m.useState)(``),[c,l]=(0,m.useState)(``),[d,f]=(0,m.useState)(0);(0,m.useEffect)(()=>{let e=new AbortController;return s(``),(async()=>{try{let{data:t,error:n}=await u.rpc(`housegate_crm_manage_team_v1`).abortSignal(e.signal);if(e.signal.aborted)return;if(n)throw n;r(t??[])}catch{e.signal.aborted||s(`تعذر تحميل صلاحيات الفريق.`)}})(),()=>e.abort()},[d]);async function p(e,n){if(!i){a(e.email),s(``),l(``);try{let{data:i,error:a}=await u.rpc(`housegate_crm_manage_team_v1`,{candidate_email:e.email,enabled:n});if(a)throw a;r(i??[]),l(t(n?`تم تعيين {name} مديرًا للعملاء.`:`تم إلغاء صلاحية الإدارة لـ {name}.`,{name:e.name}))}catch{s(`تعذر تعديل صلاحية العضو.`)}finally{a(void 0)}}}return(0,v.jsxs)(`section`,{className:`client-form`,"aria-labelledby":`client-manager-heading`,children:[(0,v.jsx)(`h2`,{id:`client-manager-heading`,children:t(`صلاحيات الفريق`)}),(0,v.jsx)(`p`,{className:`client-manager-description`,children:t(`مدير العملاء يقدر يشوف ويعدّل عملاء الفريق كلهم.`)}),o&&(0,v.jsx)(`p`,{role:`alert`,children:t(o)}),c&&(0,v.jsx)(`p`,{role:`status`,children:c}),!n&&(o?(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,onClick:()=>f(e=>e+1),children:t(`حاول تاني`)}):(0,v.jsx)(`p`,{role:`status`,children:t(`جاري التحميل…`)})),n&&(e.length===0?(0,v.jsx)(`p`,{children:t(`لسه مفيش أعضاء في الفريق.`)}):(0,v.jsx)(`ul`,{className:`client-manager-members`,children:e.map(e=>{let r=n.includes(e.email.toLowerCase()), siteManager=e.role===`admin`;return(0,v.jsxs)(`li`,{children:[(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`strong`,{children:e.name}),(0,v.jsx)(`small`,{dir:`ltr`,children:e.email})]}),(0,v.jsx)(`span`,{children:t(siteManager?`مدير الموقع`:r?`مدير العملاء`:`عضو الفريق`)}),!siteManager&&(0,v.jsx)(`button`,{type:`button`,className:r?`button secondary`:`button primary`,disabled:!!i,onClick:()=>void p(e,!r),children:t(i===e.email?`جاري الحفظ…`:r?`إلغاء صلاحية الإدارة`:`تعيين مدير`)})]},e.email)})}))]})}var M=`id, assignee_email, name, phone, request, interest, interest_reason, last_contact_on, follow_up_on`,N={name:``,phone:``,request:``,interest:``,interest_reason:``,last_contact_on:null,follow_up_on:null};const clientThemeKey = "house-gate-theme";
+function j({ members: e, t }) {
+  let [n, r] = (0, m.useState)(),
+    [i, a] = (0, m.useState)(),
+    [o, s] = (0, m.useState)(``),
+    [c, l] = (0, m.useState)(``),
+    [d, f] = (0, m.useState)(0);
+  (0, m.useEffect)(() => {
+    let e = new AbortController();
+    return (
+      s(``),
+      (async () => {
+        try {
+          let { data: t, error: n } = await u
+            .rpc(`housegate_crm_manage_team_v1`)
+            .abortSignal(e.signal);
+          if (e.signal.aborted) return;
+          if (n) throw n;
+          r(t ?? []);
+        } catch {
+          e.signal.aborted || s(`تعذر تحميل صلاحيات الفريق.`);
+        }
+      })(),
+      () => e.abort()
+    );
+  }, [d]);
+  async function p(e, n) {
+    if (!i) {
+      (a(e.email), s(``), l(``));
+      try {
+        let { data: i, error: a } = await u.rpc(
+          `housegate_crm_manage_team_v1`,
+          { candidate_email: e.email, enabled: n },
+        );
+        if (a) throw a;
+        (r(i ?? []),
+          l(
+            t(
+              n
+                ? `تم تعيين {name} مديرًا للعملاء.`
+                : `تم إلغاء صلاحية الإدارة لـ {name}.`,
+              { name: e.name },
+            ),
+          ));
+      } catch {
+        s(`تعذر تعديل صلاحية العضو.`);
+      } finally {
+        a(void 0);
+      }
+    }
+  }
+  return (0, v.jsxs)(`section`, {
+    className: `client-form`,
+    "aria-labelledby": `client-manager-heading`,
+    children: [
+      (0, v.jsx)(`h2`, {
+        id: `client-manager-heading`,
+        children: t(`صلاحيات الفريق`),
+      }),
+      (0, v.jsx)(`p`, {
+        className: `client-manager-description`,
+        children: t(`مدير العملاء يقدر يشوف ويعدّل عملاء الفريق كلهم.`),
+      }),
+      o && (0, v.jsx)(`p`, { role: `alert`, children: t(o) }),
+      c && (0, v.jsx)(`p`, { role: `status`, children: c }),
+      !n &&
+        (o
+          ? (0, v.jsx)(`button`, {
+              className: `button secondary`,
+              type: `button`,
+              onClick: () => f((e) => e + 1),
+              children: t(`حاول تاني`),
+            })
+          : (0, v.jsx)(`p`, { role: `status`, children: t(`جاري التحميل…`) })),
+      n &&
+        (e.length === 0
+          ? (0, v.jsx)(`p`, { children: t(`لسه مفيش أعضاء في الفريق.`) })
+          : (0, v.jsx)(`ul`, {
+              className: `client-manager-members`,
+              children: e.map((e) => {
+                let r = n.includes(e.email.toLowerCase()),
+                  siteManager = e.role === `admin`;
+                return (0, v.jsxs)(
+                  `li`,
+                  {
+                    children: [
+                      (0, v.jsxs)(`div`, {
+                        children: [
+                          (0, v.jsx)(`strong`, { children: e.name }),
+                          (0, v.jsx)(`small`, {
+                            dir: `ltr`,
+                            children: e.email,
+                          }),
+                        ],
+                      }),
+                      (0, v.jsx)(`span`, {
+                        children: t(
+                          siteManager
+                            ? `مدير الموقع`
+                            : r
+                              ? `مدير العملاء`
+                              : `عضو الفريق`,
+                        ),
+                      }),
+                      !siteManager &&
+                        (0, v.jsx)(`button`, {
+                          type: `button`,
+                          className: r ? `button secondary` : `button primary`,
+                          disabled: !!i,
+                          onClick: () => void p(e, !r),
+                          children: t(
+                            i === e.email
+                              ? `جاري الحفظ…`
+                              : r
+                                ? `إلغاء صلاحية الإدارة`
+                                : `تعيين مدير`,
+                          ),
+                        }),
+                    ],
+                  },
+                  e.email,
+                );
+              }),
+            })),
+    ],
+  });
+}
+var M = `id, assignee_email, name, phone, request, interest, interest_reason, last_contact_on, follow_up_on, preferred_city, preferred_district, preferred_kind, max_budget, min_area, pipeline_stage`,
+  N = {
+    name: ``,
+    phone: ``,
+    request: ``,
+    interest: ``,
+    interest_reason: ``,
+    last_contact_on: null,
+    follow_up_on: null,
+    preferred_city:null,
+    preferred_district:null,
+    preferred_kind:null,
+    max_budget:null,
+    min_area:null,
+    pipeline_stage:"new",
+  };
+const clientThemeKey = "house-gate-theme";
 
 function readClientTheme() {
   try {
@@ -184,7 +992,8 @@ function useClientTheme() {
 
   m.useEffect(() => {
     const sync = (event) => {
-      if (event.key === clientThemeKey || event.key === null) setTheme(readClientTheme());
+      if (event.key === clientThemeKey || event.key === null)
+        setTheme(readClientTheme());
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
@@ -207,9 +1016,17 @@ function ClientThemeButton({ theme, toggleTheme, translate }) {
   const icon = dark
     ? [
         v.jsx("circle", { cx: 12, cy: 12, r: 4 }, "sun"),
-        v.jsx("path", { d: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11 1.5 1.5m0-14-1.5 1.5m-11 11L5 19" }, "rays"),
+        v.jsx(
+          "path",
+          {
+            d: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11 1.5 1.5m0-14-1.5 1.5m-11 11L5 19",
+          },
+          "rays",
+        ),
       ]
-    : v.jsx("path", { d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" });
+    : v.jsx("path", {
+        d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+      });
   return v.jsx("button", {
     type: "button",
     className: "workspace-back client-theme-button",
@@ -217,43 +1034,152 @@ function ClientThemeButton({ theme, toggleTheme, translate }) {
     "aria-label": label,
     title: label,
     children: v.jsx("svg", {
-      width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
-      strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true",
+      width: 19,
+      height: 19,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: 2,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      "aria-hidden": "true",
       children: icon,
     }),
   });
 }
 
-function ClientRecord({ client, assignee, dateFormat, translate, edit }) {
-  const { name, interest, phone, request, interest_reason, last_contact_on, follow_up_on } = client;
+const projectKinds = ["شقة","دوبلكس","فيلا","تاون هاوس","أرض","محل","مكتب","عمارة","بيت","روف","أخرى"];
+function matchPrice(property) {
+  return property.price ?? property.cashPrice ?? null;
+}
+function matchingProperties(client, properties) {
+  return properties.filter(property => {
+    if (property.status !== "available") return false;
+    const price = matchPrice(property);
+    return (!client.preferred_city || property.city === client.preferred_city)
+      && (!client.preferred_district || property.district === client.preferred_district)
+      && (!client.preferred_kind || property.kind === client.preferred_kind)
+      && (!client.min_area || property.area >= client.min_area)
+      && (!client.max_budget || (price !== null && price <= client.max_budget));
+  }).sort((a,b) => (matchPrice(a) ?? Infinity) - (matchPrice(b) ?? Infinity) || b.area - a.area);
+}
+function ClientMatches({client, inventory, translate:t}) {
+  const configured = client.preferred_city || client.preferred_district || client.preferred_kind || client.min_area || client.max_budget;
+  const matches = configured && inventory.properties ? matchingProperties(client, inventory.properties) : [];
+  const currency = new Intl.NumberFormat(document.documentElement.lang === "ar" ? "ar-EG" : "en-EG");
+  let content = !configured ? t("سجّل مواصفات العميل عشان تظهر العقارات المناسبة.")
+    : inventory.error ? t("تعذّر تحميل العقارات المتاحة.")
+    : !inventory.properties ? t("جاري التحميل…")
+    : !matches.length ? t("مفيش عقارات متاحة مطابقة للمواصفات.")
+    : v.jsx("ul",{className:"client-property-matches",children:matches.map(property => v.jsxs("li",{
+        children:[
+          v.jsx("strong",{dir:"auto",children:property.title}),
+          v.jsx("bdi",{children:property.code}),
+          v.jsx("span",{dir:"auto",children:[t(property.city)," · ",t(property.district)," · ",t(property.kind)," · ",property.area," ",t("م²")]}),
+          v.jsx("span",{children:matchPrice(property) == null ? "—" : currency.format(matchPrice(property))+" "+t("ج.م")}),
+        ],
+      },property.id))});
+  return v.jsxs("details",{className:"workspace-fold",children:[v.jsx("summary",{children:t("عقارات مناسبة")}),content]});
+}
+function positivePreference(field, max) {
+  const cleaned = field.value.trim().replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15)).replace(/[٬،]/g,",");
+  if (!cleaned) return null;
+  if (!/^\d+$|^\d{1,3}(?:,\d{3})+$/.test(cleaned)) return undefined;
+  const value = Number(cleaned.replaceAll(",",""));
+  return Number.isSafeInteger(value) && value > 0 && value <= max ? value : undefined;
+}
+function ClientPreferences({client, locations, update, t}) {
+  const cities = [...new Set([...locations.map(place=>place.city),client.preferred_city].filter(Boolean))];
+  const districts = [...new Set([...locations.filter(place=>place.city===client.preferred_city)
+    .map(place=>place.district),client.preferred_district].filter(Boolean))];
+  function select(label,name,options,change) {
+    return v.jsxs("label",{children:[t(label),v.jsxs("select",{
+      name,value:client[name] ?? "",disabled:name==="preferred_district" && !client.preferred_city,
+      onChange:event=>change(event.target.value),children:[
+        v.jsx("option",{value:"",children:t("أي اختيار")}),
+        ...options.map(value=>v.jsx("option",{value,children:t(value)},value)),
+      ],
+    })]});
+  }
+  function number(label,name) {
+    return v.jsxs("label",{children:[t(label),v.jsx("input",{
+      name,inputMode:"numeric",dir:"ltr",maxLength:22,value:client[name] ?? "",
+      onChange:event=>{event.target.setCustomValidity("");update({[name]:event.target.value});},
+    })]});
+  }
+  return v.jsxs("details",{className:"workspace-fold client-preferences",children:[
+    v.jsx("summary",{children:t("مواصفات العقار المطلوب")}),
+    v.jsxs("div",{className:"client-fields",children:[
+      select("المدينة","preferred_city",cities,value=>update({preferred_city:value,preferred_district:""})),
+      select("المنطقة","preferred_district",districts,value=>update({preferred_district:value})),
+      select("نوع العقار","preferred_kind",projectKinds,value=>update({preferred_kind:value})),
+      number("أقصى ميزانية (ج.م)","max_budget"),
+      number("أقل مساحة (م²)","min_area"),
+    ]}),
+  ]});
+}
+
+function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit }) {
+  const [expanded, setExpanded] = m.useState(false);
+  const {
+    name,
+    interest,
+    phone,
+    request,
+    interest_reason,
+    last_contact_on,
+    follow_up_on,
+  } = client;
   const facts = [
+    [translate("مرحلة العميل"), translate(clientStages[client.pipeline_stage] ?? clientStages.new)],
     [translate("الموظف المسؤول"), assignee],
     [translate("سبب التقييم"), interest_reason],
-    [translate("آخر متابعة"), last_contact_on && dateFormat.format(new Date(last_contact_on))],
-    [translate("ميعاد المتابعة الجاية"), follow_up_on && dateFormat.format(new Date(follow_up_on))],
+    [
+      translate("آخر متابعة"),
+      last_contact_on && dateFormat.format(new Date(last_contact_on)),
+    ],
+    [
+      translate("ميعاد المتابعة الجاية"),
+      follow_up_on && dateFormat.format(new Date(follow_up_on)),
+    ],
   ].filter(([, value]) => value);
 
   return v.jsx("li", {
     className: "client-card client-record",
     children: v.jsxs("details", {
+      onToggle:event=>setExpanded(event.currentTarget.open),
       children: [
         v.jsxs("summary", {
           className: "client-record-summary",
           children: [
-            v.jsx("span", { className: "client-record-name", dir: "auto", children: name }),
+            v.jsx("span", {
+              className: "client-record-name",
+              dir: "auto",
+              children: name,
+            }),
             v.jsxs("span", {
               className: "client-record-interest",
               children: [
-                v.jsx("span", { className: "sr-only", children: translate("درجة الاهتمام") + " " }),
+                v.jsx("span", {
+                  className: "sr-only",
+                  children: translate("درجة الاهتمام") + " ",
+                }),
                 interest == null
                   ? translate("في انتظار التقييم")
                   : v.jsx("bdi", { dir: "ltr", children: interest + "%" }),
               ],
             }),
             v.jsx("svg", {
-              className: "client-record-chevron", width: 16, height: 16, viewBox: "0 0 16 16",
-              fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round",
-              strokeLinejoin: "round", "aria-hidden": "true",
+              className: "client-record-chevron",
+              width: 16,
+              height: 16,
+              viewBox: "0 0 16 16",
+              fill: "none",
+              stroke: "currentColor",
+              strokeWidth: 1.5,
+              strokeLinecap: "round",
+              strokeLinejoin: "round",
+              "aria-hidden": "true",
               children: v.jsx("path", { d: "m4 6 4 4 4-4" }),
             }),
           ],
@@ -264,14 +1190,38 @@ function ClientRecord({ client, assignee, dateFormat, translate, edit }) {
             v.jsxs("div", {
               className: "client-card-title",
               children: [
-                phone && v.jsx("a", { href: "tel:" + phone.replace(/[^+\d]/g, ""), dir: "ltr", className: "client-phone", children: phone }),
-                v.jsx("button", { type: "button", className: "button secondary client-record-edit", onClick: () => edit(client), children: translate("تعديل") }),
+                phone &&
+                  v.jsx("a", {
+                    href: "tel:" + phone.replace(/[^+\d]/g, ""),
+                    dir: "ltr",
+                    className: "client-phone",
+                    children: phone,
+                  }),
+                v.jsx("button", {
+                  type: "button",
+                  className: "button secondary client-record-edit",
+                  onClick: () => edit(client),
+                  children: translate("تعديل"),
+                }),
               ],
             }),
             request && v.jsx("p", { dir: "auto", children: request }),
-            facts.length > 0 && v.jsx("dl", { children: facts.map(([label, value]) => v.jsxs("div", {
-              children: [v.jsx("dt", { children: label }), v.jsx("dd", { dir: "auto", children: value })],
-            }, label)) }),
+            expanded && v.jsx(ClientMatches,{client,inventory,translate}),
+            facts.length > 0 &&
+              v.jsx("dl", {
+                children: facts.map(([label, value]) =>
+                  v.jsxs(
+                    "div",
+                    {
+                      children: [
+                        v.jsx("dt", { children: label }),
+                        v.jsx("dd", { dir: "auto", children: value }),
+                      ],
+                    },
+                    label,
+                  ),
+                ),
+              }),
           ],
         }),
       ],
@@ -279,10 +1229,513 @@ function ClientRecord({ client, assignee, dateFormat, translate, edit }) {
   });
 }
 
-function P({user:e,members:a,initialLanguage:s,back:f,signOut:p}){const clientTheme=useClientTheme();let{language:h,toggleLanguage:g}=d(s),_=r(h),[y,b]=(0,m.useState)(`mine`),[S,C]=(0,m.useState)(),[w,T]=(0,m.useState)(!1),[E,D]=(0,m.useState)(),[O,k]=(0,m.useState)(!1),[P,F]=(0,m.useState)(!1),[I,L]=(0,m.useState)(0),R=(0,m.useRef)(null),z=!!E;(0,m.useEffect)(()=>{let e=new AbortController;async function t(){let[t,n]=await Promise.all([u.rpc(`housegate_crm_access_v1`).abortSignal(e.signal),u.from(`housegate_clients`).select(M).order(`created_at`,{ascending:!1}).abortSignal(e.signal)]);if(!e.signal.aborted){if(t.error||n.error||!t.data){T(!0);return}T(!1),C({clients:n.data,manager:t.data===`manager`})}}return T(!1),t().catch(()=>{e.signal.aborted||T(!0)}),()=>e.abort()},[I,e.email]),(0,m.useEffect)(()=>{R.current?.focus()},[E?.id,z]);let B=e.email.trim().toLowerCase(),V=S?.manager&&y===`team`,H=e.canManageTeam===!0&&S?.manager&&y===`permissions`,U=S?.manager&&y===`campaigns`,W=!H&&!U,G=S?.clients.filter(e=>V||e.assignee_email===B)??[],K=new Intl.DateTimeFormat(h===`ar`?`ar-EG`:`en-GB`,{dateStyle:`medium`,timeZone:`UTC`});function q(e){k(!1),D(e?{...e,interest:e.interest?.toString()??``}:N)}function J(e){D(t=>t&&{...t,name:t.name||e.name,phone:t.phone||e.phone,request:e.request||t.request,interest:e.interest===null?t.interest:String(e.interest),interest_reason:e.interest===null&&t.interest!==``?t.interest_reason:e.reason||t.interest_reason})}async function Y(e){if(e.preventDefault(),!E||P)return;F(!0),k(!1);let t={name:E.name.trim(),phone:E.phone.trim().replace(/[٠-٩۰-۹]/g,e=>`٠١٢٣٤٥٦٧٨٩`.includes(e)?String(`٠١٢٣٤٥٦٧٨٩`.indexOf(e)):String(`۰۱۲۳۴۵۶۷۸۹`.indexOf(e))),request:E.request.trim(),interest:E.interest===``?null:Number(E.interest),interest_reason:E.interest_reason.trim(),last_contact_on:E.last_contact_on||null,follow_up_on:E.follow_up_on||null};try{let e=u.from(`housegate_clients`),{data:n,error:r}=await(E.id?e.update(t).eq(`id`,E.id):e.insert(t)).select(M).single();if(r)throw r;C(e=>e&&{...e,clients:E.id?e.clients.map(e=>e.id===n.id?n:e):[n,...e.clients]}),D(void 0)}catch{k(!0)}finally{F(!1)}}return(0,v.jsxs)(`main`,{className:`clients-page`,children:[(0,v.jsxs)(`header`,{className:`clients-header`,children:[(0,v.jsx)(t,{}),(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsxs)(`button`,{className:`workspace-back`,type:`button`,onClick:f,children:[(0,v.jsx)(i,{size:16,"aria-hidden":`true`}),_(`الرجوع للأقسام`)]}),(0,v.jsx)(c,{language:h,onClick:g}),(0,v.jsx)(ClientThemeButton,{...clientTheme,translate:_}),(0,v.jsx)(`button`,{type:`button`,className:`workspace-back`,onClick:p,"aria-label":_(`تسجيل الخروج`),title:_(`تسجيل الخروج`),children:(0,v.jsx)(o,{size:17})})]})]}),(0,v.jsxs)(`div`,{className:`clients-content`,children:[(0,v.jsxs)(`div`,{className:`clients-heading`,children:[(0,v.jsxs)(`div`,{children:[(0,v.jsx)(`span`,{children:e.name}),(0,v.jsx)(`h1`,{children:_(`العملاء`)})]}),S&&!E&&W&&(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsx)(`button`,{type:`button`,className:`button secondary`,onClick:()=>L(e=>e+1),children:_(`تحديث`)}),(0,v.jsxs)(`button`,{type:`button`,className:`button primary`,onClick:()=>q(),children:[(0,v.jsx)(l,{size:18}),_(`إضافة عميل`)]})]})]}),S&&(0,v.jsxs)(`nav`,{"aria-label":_(`أقسام العملاء`),className:`client-tabs`,children:[(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`mine`,onClick:()=>{b(`mine`),W||L(e=>e+1)},children:_(`عملائي`)}),S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`team`,onClick:()=>{b(`team`),W||L(e=>e+1)},children:_(`قسم الفريق`)}),S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`campaigns`,onClick:()=>b(`campaigns`),children:_(`الحملات الإعلانية`)}),e.canManageTeam===!0&&S.manager&&(0,v.jsx)(`button`,{type:`button`,className:`button`,"aria-pressed":y===`permissions`,onClick:()=>b(`permissions`),children:_(`صلاحيات الفريق`)})]}),U&&(0,v.jsx)(x,{t:_}),H&&(0,v.jsx)(j,{members:a,t:_}),W&&E&&(0,v.jsxs)(`form`,{className:`client-form`,ref:R,tabIndex:-1,onSubmit:Y,children:[(0,v.jsx)(`h2`,{children:_(E.id?`تعديل بيانات العميل`:`إضافة عميل`)}),(0,v.jsx)(A,{t:_,apply:J,agentName:e.user_metadata?.full_name||e.user_metadata?.name||"",clientName:E.name||""}),(0,v.jsxs)(`div`,{className:`client-fields`,children:[(0,v.jsxs)(`label`,{children:[_(`اسم العميل`),(0,v.jsx)(`input`,{required:!0,maxLength:120,value:E.name,onChange:e=>D({...E,name:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`رقم التواصل`),(0,v.jsx)(`input`,{required:!0,type:`tel`,dir:`ltr`,maxLength:35,value:E.phone,onChange:e=>D({...E,phone:e.target.value})})]}),(0,v.jsxs)(`label`,{className:`client-full-field`,children:[_(`طلب العميل`),(0,v.jsx)(`textarea`,{maxLength:2e3,value:E.request,onChange:e=>D({...E,request:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`درجة الاهتمام`),(0,v.jsx)(`input`,{type:`number`,min:0,max:100,step:1,value:E.interest,onChange:e=>D({...E,interest:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`سبب التقييم`),(0,v.jsx)(`input`,{required:E.interest!==``,maxLength:500,value:E.interest_reason,onChange:e=>D({...E,interest_reason:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`آخر متابعة`),(0,v.jsx)(`input`,{type:`date`,value:E.last_contact_on??``,onChange:e=>D({...E,last_contact_on:e.target.value})})]}),(0,v.jsxs)(`label`,{children:[_(`ميعاد المتابعة الجاية`),(0,v.jsx)(`input`,{type:`date`,value:E.follow_up_on??``,onChange:e=>D({...E,follow_up_on:e.target.value})})]})]}),O&&(0,v.jsx)(`p`,{role:`alert`,children:_(`حصل خطأ أثناء الحفظ.`)}),(0,v.jsxs)(`div`,{className:`clients-toolbar`,children:[(0,v.jsx)(`button`,{className:`button primary`,type:`submit`,disabled:P,children:_(`حفظ`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,disabled:P,onClick:()=>D(void 0),children:_(`إلغاء`)})]})]}),W&&(w?(0,v.jsxs)(`div`,{className:`client-empty`,role:`alert`,children:[(0,v.jsx)(`p`,{children:_(`الاتصال مش متاح دلوقتي. جرّب تاني.`)}),(0,v.jsx)(`button`,{className:`button secondary`,type:`button`,onClick:()=>L(e=>e+1),children:_(`حاول تاني`)})]}):S?G.length===0?(0,v.jsxs)(`div`,{className:`client-empty`,children:[(0,v.jsx)(n,{size:32,"aria-hidden":`true`}),(0,v.jsx)(`p`,{children:_(`لسه مفيش عملاء في القسم ده.`)})]}):(0,v.jsx)(`ul`,{className:`client-list`,children:G.map(client=>v.jsx(ClientRecord,{
-    client,
-    assignee: V ? (client.assignee_email === B ? e.name : a.find(member=>member.email === client.assignee_email)?.name ?? client.assignee_email) : null,
-    dateFormat: K,
-    translate: _,
-    edit: q,
-  },client.id))}):(0,v.jsx)(`p`,{className:`client-empty`,role:`status`,children:_(`جاري التحميل…`)}))]})]})}export{P as default};
+const followUpDate = new Intl.DateTimeFormat("sv-SE", {timeZone:"Africa/Cairo"});
+function dueClientFollowUps(clients, today) {
+  return clients.filter(client => client.follow_up_on && client.follow_up_on <= today && client.pipeline_stage !== "sold")
+    .sort((first, second) => first.follow_up_on.localeCompare(second.follow_up_on)
+      || (second.interest ?? -1) - (first.interest ?? -1));
+}
+function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inventoryRequest, initialLocations = [] }) {
+  const [inventory, setInventory] = m.useState({});
+
+  const clientTheme = useClientTheme();
+  let { language: h, toggleLanguage: g } = d(s),
+    _ = r(h),
+    [y, b] = (0, m.useState)(`followups`),
+    [dueFilter, setDueFilter] = m.useState("all"),
+    [stageFilter, setStageFilter] = m.useState(""),
+    [today, setToday] = m.useState(() => followUpDate.format(new Date())),
+    [S, C] = (0, m.useState)(),
+    [w, T] = (0, m.useState)(!1),
+    [E, D] = (0, m.useState)(),
+    [O, k] = (0, m.useState)(!1),
+    [P, F] = (0, m.useState)(!1),
+    [I, L] = (0, m.useState)(0),
+    R = (0, m.useRef)(null),
+    z = !!E;
+  ((0, m.useEffect)(() => {
+    let e = new AbortController();
+    async function t() {
+      let [t, n] = await Promise.all([
+        u.rpc(`housegate_crm_access_v1`).abortSignal(e.signal),
+        u
+          .from(`housegate_clients`)
+          .select(M)
+          .order(`created_at`, { ascending: !1 })
+          .abortSignal(e.signal),
+      ]);
+      if (!e.signal.aborted) {
+        if (t.error || n.error || !t.data) {
+          T(!0);
+          return;
+        }
+        (T(!1), C({ clients: n.data, manager: t.data === `manager` }));
+      }
+    }
+    return (
+      T(!1),
+      t().catch(() => {
+        e.signal.aborted || T(!0);
+      }),
+      () => e.abort()
+    );
+  }, [I, e.email]),
+    (0, m.useEffect)(() => {
+      R.current?.focus();
+    }, [E?.id, z]));
+  m.useEffect(() => {
+    if (!inventoryRequest) return;
+    const controller = new AbortController();
+    const {signal} = controller;
+    setInventory(current => ({locations:current.locations}));
+    inventoryRequest({signal}).then(response => {
+      if (!response.ok) throw new Error("Inventory unavailable");
+      return response.json();
+    }).then(snapshot => {
+      if (!signal.aborted) setInventory({properties:snapshot.properties,locations:snapshot.locations});
+    }).catch(() => {
+      if (!signal.aborted) setInventory(current => ({locations:current.locations,error:true}));
+    });
+    return () => controller.abort();
+  }, [I, e.email, inventoryRequest]);
+  m.useEffect(() => {
+    const update = () => setToday(followUpDate.format(new Date()));
+    const timer = window.setInterval(update, 60_000);
+    window.addEventListener("focus", update);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", update);
+    };
+  }, []);
+  const followups = y === "followups";
+  const ownClients = S?.clients.filter(client => client.assignee_email === e.email.trim().toLowerCase()) ?? [];
+  const due = dueClientFollowUps(ownClients, today);
+  const dueToday = due.filter(client => client.follow_up_on === today).length;
+  let B = e.email.trim().toLowerCase(),
+    V = S?.manager && y === `team`,
+    H = e.canManageTeam === !0 && S?.manager && y === `permissions`,
+    U = S?.manager && y === `campaigns`,
+    W = !H && !U,
+    G = followups
+      ? due.filter(client => dueFilter === "all" || (dueFilter === "today" && client.follow_up_on === today)
+        || (dueFilter === "overdue" && client.follow_up_on < today))
+      : (V ? S.clients : ownClients).filter(client=>!stageFilter || (client.pipeline_stage ?? "new") === stageFilter),
+    K = new Intl.DateTimeFormat(h === `ar` ? `ar-EG` : `en-GB`, {
+      dateStyle: `medium`,
+      timeZone: `UTC`,
+    });
+  function q(e) {
+    (k(!1), D(e ? { ...e, interest: e.interest?.toString() ?? `` } : N));
+  }
+  function J(e) {
+    D(
+      (t) =>
+        t && {
+          ...t,
+          name: t.name || e.name,
+          phone: t.phone || e.phone,
+          request: e.request || t.request,
+          interest: e.interest === null ? t.interest : String(e.interest),
+          interest_reason:
+            e.interest === null && t.interest !== ``
+              ? t.interest_reason
+              : e.reason || t.interest_reason,
+        },
+    );
+  }
+  async function Y(e) {
+    if ((e.preventDefault(), !E || P)) return;
+    const form = e.currentTarget;
+    const budget = positivePreference(form.elements.max_budget, 1e12);
+    const area = positivePreference(form.elements.min_area, 1e7);
+    if (budget === undefined || area === undefined) {
+      const invalid = budget === undefined ? form.elements.max_budget : form.elements.min_area;
+      invalid.closest("details").open = true;
+      invalid.setCustomValidity(_("اكتب مبلغ أو مساحة صحيحة أكبر من صفر."));
+      invalid.reportValidity();
+      return;
+    }
+    (F(!0), k(!1));
+    let t = {
+      name: E.name.trim(),
+      phone: E.phone
+        .trim()
+        .replace(/[٠-٩۰-۹]/g, (e) =>
+          `٠١٢٣٤٥٦٧٨٩`.includes(e)
+            ? String(`٠١٢٣٤٥٦٧٨٩`.indexOf(e))
+            : String(`۰۱۲۳۴۵۶۷۸۹`.indexOf(e)),
+        ),
+      request: E.request.trim(),
+      interest: E.interest === `` ? null : Number(E.interest),
+      interest_reason: E.interest_reason.trim(),
+      last_contact_on: E.last_contact_on || null,
+      follow_up_on: E.follow_up_on || null,
+      preferred_city: E.preferred_city || null,
+      preferred_district: E.preferred_city ? E.preferred_district || null : null,
+      preferred_kind: E.preferred_kind || null,
+      max_budget: budget,
+      min_area: area,
+      pipeline_stage: E.pipeline_stage ?? "new",
+    };
+    try {
+      let e = u.from(`housegate_clients`),
+        { data: n, error: r } = await (
+          E.id ? e.update(t).eq(`id`, E.id) : e.insert(t)
+        )
+          .select(M)
+          .single();
+      if (r) throw r;
+      (C(
+        (e) =>
+          e && {
+            ...e,
+            clients: E.id
+              ? e.clients.map((e) => (e.id === n.id ? n : e))
+              : [n, ...e.clients],
+          },
+      ),
+        D(void 0));
+    } catch {
+      k(!0);
+    } finally {
+      F(!1);
+    }
+  }
+  return (0, v.jsxs)(`main`, {
+    className: `clients-page`,
+    children: [
+      (0, v.jsxs)(`header`, {
+        className: `clients-header`,
+        children: [
+          (0, v.jsx)(t, {}),
+          (0, v.jsxs)(`div`, {
+            className: `clients-toolbar`,
+            children: [
+              (0, v.jsxs)(`button`, {
+                className: `workspace-back`,
+                type: `button`,
+                onClick: f,
+                children: [
+                  (0, v.jsx)(i, { size: 16, "aria-hidden": `true` }),
+                  _(`الرجوع للأقسام`),
+                ],
+              }),
+              (0, v.jsx)(c, { language: h, onClick: g }),
+              (0, v.jsx)(ClientThemeButton, { ...clientTheme, translate: _ }),
+              (0, v.jsx)(`button`, {
+                type: `button`,
+                className: `workspace-back`,
+                onClick: p,
+                "aria-label": _(`تسجيل الخروج`),
+                title: _(`تسجيل الخروج`),
+                children: (0, v.jsx)(o, { size: 17 }),
+              }),
+            ],
+          }),
+        ],
+      }),
+      (0, v.jsxs)(`div`, {
+        className: `clients-content`,
+        children: [
+          (0, v.jsxs)(`div`, {
+            className: `clients-heading`,
+            children: [
+              (0, v.jsxs)(`div`, {
+                children: [
+                  (0, v.jsx)(`span`, { children: e.name }),
+                  (0, v.jsx)(`h1`, { children: _(`العملاء`) }),
+                ],
+              }),
+              S &&
+                !E &&
+                W &&
+                (0, v.jsxs)(`div`, {
+                  className: `clients-toolbar`,
+                  children: [
+                    (0, v.jsx)(`button`, {
+                      type: `button`,
+                      className: `button secondary`,
+                      onClick: () => L((e) => e + 1),
+                      children: _(`تحديث`),
+                    }),
+                    (0, v.jsxs)(`button`, {
+                      type: `button`,
+                      className: `button primary`,
+                      onClick: () => q(),
+                      children: [(0, v.jsx)(l, { size: 18 }), _(`إضافة عميل`)],
+                    }),
+                  ],
+                }),
+            ],
+          }),
+          S &&
+            (0, v.jsxs)(`nav`, {
+              "aria-label": _(`أقسام العملاء`),
+              className: `client-tabs`,
+              children: [
+                v.jsx("button", {
+                  type:"button", className:"button", "aria-pressed":followups,
+                  onClick:() => {b("followups"); if (!W) L(value => value + 1);},
+                  children:_("متابعات النهارده"),
+                }),
+                (0, v.jsx)(`button`, {
+                  type: `button`,
+                  className: `button`,
+                  "aria-pressed": y === `mine`,
+                  onClick: () => {
+                    (b(`mine`), W || L((e) => e + 1));
+                  },
+                  children: _(`عملائي`),
+                }),
+                S.manager &&
+                  (0, v.jsx)(`button`, {
+                    type: `button`,
+                    className: `button`,
+                    "aria-pressed": y === `team`,
+                    onClick: () => {
+                      (b(`team`), W || L((e) => e + 1));
+                    },
+                    children: _(`قسم الفريق`),
+                  }),
+                S.manager &&
+                  (0, v.jsx)(`button`, {
+                    type: `button`,
+                    className: `button`,
+                    "aria-pressed": y === `campaigns`,
+                    onClick: () => b(`campaigns`),
+                    children: _(`الحملات الإعلانية`),
+                  }),
+                e.canManageTeam === !0 &&
+                  S.manager &&
+                  (0, v.jsx)(`button`, {
+                    type: `button`,
+                    className: `button`,
+                    "aria-pressed": y === `permissions`,
+                    onClick: () => b(`permissions`),
+                    children: _(`صلاحيات الفريق`),
+                  }),
+              ],
+            }),
+          U && (0, v.jsx)(x, { t: _ }),
+          H && (0, v.jsx)(j, { members: a, t: _ }),
+          W &&
+            E &&
+            (0, v.jsxs)(`form`, {
+              className: `client-form`,
+              ref: R,
+              tabIndex: -1,
+              onSubmit: Y,
+              children: [
+                (0, v.jsx)(`h2`, {
+                  children: _(E.id ? `تعديل بيانات العميل` : `إضافة عميل`),
+                }),
+                (0, v.jsx)(A, {
+                  t: _,
+                  apply: J,
+                  agentName:
+                    e.user_metadata?.full_name || e.user_metadata?.name || "",
+                  clientName: E.name || "",
+                }),
+                (0, v.jsxs)(`div`, {
+                  className: `client-fields`,
+                  children: [
+                    (0, v.jsxs)(`label`, {
+                      children: [
+                        _(`اسم العميل`),
+                        (0, v.jsx)(`input`, {
+                          required: !0,
+                          maxLength: 120,
+                          value: E.name,
+                          onChange: (e) => D({ ...E, name: e.target.value }),
+                        }),
+                      ],
+                    }),
+                    (0, v.jsxs)(`label`, {
+                      children: [
+                        _(`رقم التواصل`),
+                        (0, v.jsx)(`input`, {
+                          required: !0,
+                          type: `tel`,
+                          dir: `ltr`,
+                          maxLength: 35,
+                          value: E.phone,
+                          onChange: (e) => D({ ...E, phone: e.target.value }),
+                        }),
+                      ],
+                    }),
+                    (0, v.jsxs)(`label`, {
+                      className: `client-full-field`,
+                      children: [
+                        _(`طلب العميل`),
+                        (0, v.jsx)(`textarea`, {
+                          maxLength: 2e3,
+                          value: E.request,
+                          onChange: (e) => D({ ...E, request: e.target.value }),
+                        }),
+                      ],
+                    }),
+                    (0, v.jsxs)(`label`, {
+                      children: [
+                        _(`درجة الاهتمام`),
+                        (0, v.jsx)(`input`, {
+                          type: `number`,
+                          min: 0,
+                          max: 100,
+                          step: 1,
+                          value: E.interest,
+                          onChange: (e) =>
+                            D({ ...E, interest: e.target.value }),
+                        }),
+                      ],
+                    }),
+                    (0, v.jsxs)(`label`, {
+                      children: [
+                        _(`سبب التقييم`),
+                        (0, v.jsx)(`input`, {
+                          required: E.interest !== ``,
+                          maxLength: 500,
+                          value: E.interest_reason,
+                          onChange: (e) =>
+                            D({ ...E, interest_reason: e.target.value }),
+                        }),
+                      ],
+                    }),
+                    v.jsxs("label",{
+                      children:[_("مرحلة العميل"),v.jsx("select",{
+                        name:"pipeline_stage",value:E.pipeline_stage ?? "new",
+                        onChange:event=>D(value=>({...value,pipeline_stage:event.target.value})),
+                        children:Object.entries(clientStages).map(([key,label])=>v.jsx("option",{value:key,children:_(label)},key)),
+                      })],
+                    }),
+                    (0, v.jsxs)(`label`, {
+                      children: [
+                        _(`آخر متابعة`),
+                        (0, v.jsx)(`input`, {
+                          type: `date`,
+                          value: E.last_contact_on ?? ``,
+                          onChange: (e) =>
+                            D({ ...E, last_contact_on: e.target.value }),
+                        }),
+                      ],
+                    }),
+                    (0, v.jsxs)(`label`, {
+                      children: [
+                        _(`ميعاد المتابعة الجاية`),
+                        (0, v.jsx)(`input`, {
+                          type: `date`,
+                          value: E.follow_up_on ?? ``,
+                          onChange: (e) =>
+                            D({ ...E, follow_up_on: e.target.value }),
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+                v.jsx(ClientPreferences,{client:E,locations:inventory.locations ?? initialLocations,
+                  update:patch=>D(value=>({...value,...patch})),t:_}),
+                O &&
+                  (0, v.jsx)(`p`, {
+                    role: `alert`,
+                    children: _(`حصل خطأ أثناء الحفظ.`),
+                  }),
+                (0, v.jsxs)(`div`, {
+                  className: `clients-toolbar`,
+                  children: [
+                    (0, v.jsx)(`button`, {
+                      className: `button primary`,
+                      type: `submit`,
+                      disabled: P,
+                      children: _(`حفظ`),
+                    }),
+                    (0, v.jsx)(`button`, {
+                      className: `button secondary`,
+                      type: `button`,
+                      disabled: P,
+                      onClick: () => D(void 0),
+                      children: _(`إلغاء`),
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          W && !followups && S && !E && v.jsxs("label", {
+            className:"client-stage-filter",
+            children:[_("مرحلة العميل"),v.jsxs("select",{
+              value:stageFilter,onChange:event=>setStageFilter(event.target.value),
+              children:[v.jsx("option",{value:"",children:_("كل المراحل")}),
+                ...Object.entries(clientStages).map(([key,label])=>v.jsx("option",{value:key,children:_(label)},key))],
+            })],
+          }),
+          followups && S && !E && v.jsx("div", {
+            className:"client-tabs", "aria-label":_("متابعات النهارده"),
+            children:[["all","كل المتابعات المستحقة",due.length],["today","النهارده",dueToday],
+              ["overdue","متأخرة",due.length - dueToday]].map(([key,label,count]) =>
+                v.jsxs("button",{
+                  type:"button", className:"button", "aria-pressed":dueFilter === key,
+                  onClick:() => setDueFilter(key), children:[_(label)," · ",count],
+                },key)
+              ),
+          }),
+          W &&
+            (w
+              ? (0, v.jsxs)(`div`, {
+                  className: `client-empty`,
+                  role: `alert`,
+                  children: [
+                    (0, v.jsx)(`p`, {
+                      children: _(`الاتصال مش متاح دلوقتي. جرّب تاني.`),
+                    }),
+                    (0, v.jsx)(`button`, {
+                      className: `button secondary`,
+                      type: `button`,
+                      onClick: () => L((e) => e + 1),
+                      children: _(`حاول تاني`),
+                    }),
+                  ],
+                })
+              : S
+                ? G.length === 0
+                  ? (0, v.jsxs)(`div`, {
+                      className: `client-empty`,
+                      children: [
+                        (0, v.jsx)(n, { size: 32, "aria-hidden": `true` }),
+                        (0, v.jsx)(`p`, {
+                          children: _(followups ? "مفيش متابعات مستحقة في القائمة دي." : `لسه مفيش عملاء في القسم ده.`),
+                        }),
+                      ],
+                    })
+                  : (0, v.jsx)(`ul`, {
+                      className: `client-list`,
+                      children: G.map((client) =>
+                        v.jsx(
+                          ClientRecord,
+                          {
+                            client,
+                            assignee: V
+                              ? client.assignee_email === B
+                                ? e.name
+                                : (a.find(
+                                    (member) =>
+                                      member.email === client.assignee_email,
+                                  )?.name ?? client.assignee_email)
+                              : null,
+                            inventory,
+                            dateFormat: K,
+                            translate: _,
+                            edit: q,
+                          },
+                          client.id,
+                        ),
+                      ),
+                    })
+                : (0, v.jsx)(`p`, {
+                    className: `client-empty`,
+                    role: `status`,
+                    children: _(`جاري التحميل…`),
+                  })),
+        ],
+      }),
+    ],
+  });
+}
+export { P as default };
