@@ -13086,6 +13086,8 @@ var b = `house-gate-language`,
     "المدن والمناطق": `Cities & districts`,
     "دي القوائم اللي بيختار منها الفريق وقت تسجيل العقار.": `These are the locations your team can select when adding a property.`,
     "إضافة منطقة": `Add district`,
+    "إضافة مدينة أو منطقة": `Add a city or district`,
+    "اختار مدينة موجودة أو اكتب اسم مدينة جديدة مع أول منطقة فيها.": `Choose an existing city or enter a new city and its first district.`,
     "تعديل اسم المنطقة": `Rename district`,
     "حذف المنطقة": `Delete district`,
     "الاسم الجديد للمنطقة": `New district name`,
@@ -15974,7 +15976,7 @@ function Dn({
       { id: `archive`, icon: E },
       ...(!ne ? [{ id: `my_properties`, icon: de }] : []),
       ...(Mt && !ne ? [{ id: `team_properties`, icon: Re }] : []),
-      ...(Mt ? [{ id: `locations`, icon: Te }] : []),
+      ...(!ne || Mt ? [{ id: `locations`, icon: Te }] : []),
       ...(canManageTeam ? [{ id: `team`, icon: Re }] : []),
     ];
   return (0, p.jsxs)(`div`, {
@@ -16923,7 +16925,6 @@ function Dn({
                     ],
                   }),
                 h === `locations` &&
-                  Mt &&
                   (0, p.jsxs)(`section`, {
                     className: `panel settings-panel`,
                     children: [
@@ -16949,7 +16950,7 @@ function Dn({
                               children: [
                                 (0, p.jsx)(Me, { size: 18 }),
                                 ` `,
-                                l(`إضافة منطقة`),
+                                l(`إضافة مدينة أو منطقة`),
                               ],
                             }),
                         ],
@@ -16985,7 +16986,7 @@ function Dn({
                                             (0, p.jsx)(`span`, {
                                               children: an(e.district, l),
                                             }),
-                                            (!ne || o) &&
+                                            Mt && (!ne || o) &&
                                               (0, p.jsxs)(`div`, {
                                                 className: `district-actions`,
                                                 children: [
@@ -17567,9 +17568,13 @@ function Dn({
               yn,
               {
                 t: l,
-                title: l(e ? `تعديل اسم المنطقة` : `إضافة منطقة`),
+                title: l(e ? `تعديل اسم المنطقة` : `إضافة مدينة أو منطقة`),
                 onClose: () => j(null),
                 children: [
+                  !e && (0, p.jsx)(`p`, {
+                    className: `field-hint`,
+                    children: l(`اختار مدينة موجودة أو اكتب اسم مدينة جديدة مع أول منطقة فيها.`),
+                  }),
                   e &&
                     (0, p.jsx)(`p`, {
                       className: `field-hint district-context`,
