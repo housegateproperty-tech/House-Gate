@@ -118,3 +118,18 @@
 .desk-person span{display:grid;justify-content:start;gap:2px;font-size:16px}.desk-person span:before{content:attr(data-col);color:var(--sub);font-size:11px}
 }
 .desk-person i{text-align:center}
+.hgops,.hgbox{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);min-width:0}
+.hgops{grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0;align-items:start}
+.hgbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--text)}
+.hgbox summary,.desk-board summary,.hg-mgmt-table summary{cursor:pointer;color:var(--text);font-weight:700}
+.hgbox[open] summary{margin-bottom:14px}
+.hgbox progress{display:block;max-width:96px;accent-color:#c6885a}
+.hgline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.hgbox .hgline label{flex:1 1 130px;min-width:0;display:grid;gap:5px}
+.hgops :is(input,select),.hgsearch{display:block;width:100%;border:1px solid var(--line);border-radius:9px;color:var(--text);background:var(--field);padding:10px;font:inherit;min-width:0}
+.hgsearch{margin:12px 0}
+.hgvisit{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.hgvisit .button,.hgbox form{margin-top:8px}
+.hg-install{position:relative}.hg-install>div{position:absolute;inset-inline-end:0;top:105%;padding:16px;background:var(--panel);color:var(--text);max-width:75vw;width:260px;z-index:10;border-radius:12px;box-shadow:0 8px 24px #10273338}
+.hg-mgmt-main .desk-nav{flex-wrap:wrap;row-gap:8px}
+@media(max-width:760px){.hgops{grid-template-columns:minmax(0,1fr)}.workspace-picker-header{flex-wrap:wrap}.hg-install>div{position:fixed;inset:100px auto auto 10%}.hgline .button{padding:7px 10px;font-size:13px}.hgbox{padding:12px}}

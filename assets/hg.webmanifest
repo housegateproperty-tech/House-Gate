@@ -1,0 +1,1 @@
+{"name": "House Gate Real Estate", "short_name": "House Gate", "start_url": "../", "scope": "../", "display": "standalone", "theme_color": "#102733", "background_color": "#102733", "icons": [{"src": "hg192.png", "sizes": "192x192", "type": "image/png"}, {"src": "hg512.png", "sizes": "512x512", "type": "image/png"}]}

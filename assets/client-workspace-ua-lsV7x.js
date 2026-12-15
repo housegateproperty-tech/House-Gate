@@ -63,7 +63,7 @@ var v = e(),
     multiple_clients: `الرقم مسجّل لأكتر من عميل`,
     no_active_staff: `مفيش موظف متاح للتوزيع`,
   };
-const clientStages = {new:"جديد",contacted:"تم التواصل",viewing:"معاينة",sold:"تم البيع"};
+const clientStages = {new:"جديد",contacted:"تم التواصل",interested:"مهتم",scheduled:"معاينة محددة",viewing:"تمت المعاينة",negotiating:"تفاوض",sold:"تم البيع",lost:"مفقود"};
 function x({ t: e }) {
   let [t, n] = (0, m.useState)(),
     [r, i] = (0, m.useState)(),
@@ -116,7 +116,7 @@ function x({ t: e }) {
           .catch(() => {}),
         () => e.abort()
       );
-    }, [r, A?.page_id, A?.form_id]));
+    }, [r,s, A?.page_id, A?.form_id]));
   function j(e) {
     (i(e), d(void 0), o(0), T(``));
   }
@@ -374,7 +374,7 @@ function x({ t: e }) {
         (0, v.jsxs)(v.Fragment, {
           children: [
             v.jsx("dl",{className:"campaign-outcomes",children:[
-              ["التسجيلات",A.lead_count],["وصلوا للمعاينة",A.viewing_count ?? 0],["المبيعات",A.sold_count ?? 0]
+              ["التسجيلات",A.lead_count],["وصلوا للمعاينة",A.viewing_count ?? 0],["المبيعات",A.sold_count ?? 0],[document.documentElement.lang==='ar'?"نسبة البيع":"Sales / registrations",A.lead_count?((A.sold_count||0)*100/A.lead_count).toFixed(1)+"%":"—"]
             ].map(([label,value])=>v.jsxs("div",{children:[v.jsx("dt",{children:e(label)}),v.jsx("dd",{children:value})]},label))}),
             v.jsx("p",{className:"muted",children:e("المعاينات والمبيعات بتتحسب لأول حملة سجل فيها العميل.")}),
             (0, v.jsxs)(`div`, {
@@ -416,7 +416,7 @@ function x({ t: e }) {
                 }),
               ],
             }),
-            !O?.webhookConfigured &&
+            O?.webhookConfigured && v.jsx("p",{children:document.documentElement.lang==="ar"?"إعداد استقبال Meta موجود. راجع وصول تسجيل تجريبي.":"Meta webhook configured. Verify delivery with a test lead."}),O===undefined&&v.jsx('small',{children:document.documentElement.lang==='ar'?'لم يتم تأكيد حالة الاتصال بعد':'Connection not yet verified'}),O&&!O.webhookConfigured &&
               (0, v.jsx)(`p`, {
                 children: e(
                   `وصول التسجيلات الجديدة تلقائيًا محتاج تفعيل ربط Meta.`,
@@ -1124,7 +1124,7 @@ function ClientFollowup({client,translate,onSaved}) {
   const [open,setOpen]=m.useState(false),[outcome,setOutcome]=m.useState('contacted'),[next,setNext]=m.useState(client.follow_up_on||''),[notes,setNotes]=m.useState(''),[rows,setRows]=m.useState([]),[busy,setBusy]=m.useState(false),[error,setError]=m.useState(''),[reload,setReload]=m.useState(0),[requestId,setRequestId]=m.useState(()=>crypto.randomUUID());
   const outcomes=[['no_answer',tr('لم يرد','No answer')],['contacted',tr('تم التواصل','Contacted')],['interested',tr('مهتم','Interested')],['viewing',tr('معاينة','Viewing')],['not_interested',tr('غير مهتم','Not interested')],['sold',tr('تم البيع','Sold')]];
   m.useEffect(()=>{if(!open)return;let active=true;u.rpc('housegate_client_followups_v1',{selected_client:client.id}).then(({data,error})=>{if(active){if(error)setError(error.message);else setRows(data||[]);}});return()=>{active=false;};},[open,client.id,reload]);
-  const submit=async()=>{setBusy(true);setError('');try{const {data,error}=await u.rpc('housegate_record_followup_v1',{payload:{id:requestId,client_id:client.id,outcome,next_on:next||null,notes}});if(error)throw error;onSaved(data);setNotes('');setRequestId(crypto.randomUUID());setReload(x=>x+1);}catch(e){setError(e.message||String(e));}finally{setBusy(false);}};
+  const submit=async()=>{setBusy(true);setError('');try{const {data,error}=await u.rpc('housegate_record_followup_v1',{payload:{id:requestId,client_id:client.id,outcome,next_on:['sold','not_interested'].includes(outcome)?null:next||null,notes}});if(error)throw error;onSaved(data);setNotes('');setRequestId(crypto.randomUUID());setReload(x=>x+1);}catch(e){setError(e.message||String(e));}finally{setBusy(false);}};
   return v.jsxs('div',{className:'client-followup',children:[v.jsx('button',{type:'button',className:'button secondary',onClick:()=>setOpen(x=>!x),children:tr('تسجيل متابعة / السجل','Record follow-up / history')}),open&&v.jsxs('div',{style:{display:'grid',gap:8,marginTop:8},children:[v.jsxs('label',{children:[tr('نتيجة المتابعة','Outcome'),v.jsx('select',{value:outcome,onChange:e=>setOutcome(e.target.value),children:outcomes.map(([key,label])=>v.jsx('option',{value:key,children:label},key))})]}),v.jsxs('label',{children:[tr('المتابعة القادمة','Next follow-up'),v.jsx('input',{type:'date',min:followUpDate.format(new Date()),value:next,onChange:e=>setNext(e.target.value)})]}),v.jsxs('label',{children:[tr('ملاحظات','Notes'),v.jsx('textarea',{value:notes,maxLength:2000,onChange:e=>setNotes(e.target.value)})]}),v.jsx('button',{type:'button',className:'button primary',disabled:busy||(!next&&!['sold','not_interested'].includes(outcome)),onClick:submit,children:busy?tr('جاري الحفظ','Saving'):tr('حفظ المتابعة','Save follow-up')}),error&&v.jsx('p',{role:'alert',children:error}),v.jsx('h4',{children:tr('سجل المتابعات','Follow-up history')}),...rows.map(r=>v.jsxs('div',{style:{borderTop:'1px solid currentColor',paddingTop:8},children:[v.jsx('strong',{children:r.actor_name}), ' · ',new Date(r.occurred_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'Africa/Cairo'}),' · ',outcomes.find(([k])=>k===r.outcome)?.[1]||r.outcome,v.jsx('p',{children:r.notes||''})]},r.id))]})]});
 }
 
@@ -1241,12 +1241,49 @@ function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit
 
 const followUpDate = new Intl.DateTimeFormat("sv-SE", {timeZone:"Africa/Cairo"});
 function dueClientFollowUps(clients, today) {
-  return clients.filter(client => client.follow_up_on && client.follow_up_on <= today && client.pipeline_stage !== "sold")
+  return clients.filter(client => client.follow_up_on && client.follow_up_on <= today && !["sold","lost"].includes(client.pipeline_stage))
     .sort((first, second) => first.follow_up_on.localeCompare(second.follow_up_on)
       || (second.interest ?? -1) - (first.interest ?? -1));
 }
+function VisitDesk({clients,own,email,inventory,lang,refresh,today,manager,members}){
+ const H=m.createElement,T=(ar,en)=>lang==='ar'?ar:en;
+ const [vis,setVis]=m.useState([]),[message,msg]=m.useState(''),[busy,lock]=m.useState(false),[reload,again]=m.useState(0),[filter,choose]=m.useState('scheduled'),[editing,edit]=m.useState(null);
+ const fmt=t=>new Date(t).toLocaleString(lang==='ar'?'ar-EG':'en-GB',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});
+ const states={scheduled:T('مجدولة','Scheduled'),done:T('تمت','Completed'),cancelled:T('ألغيت','Cancelled'),missed:T('لم يحضر','No show')};
+ const action=(label,fn,main=false)=>H('button',{type:'button',className:'button '+(main?'primary':'secondary'),disabled:busy,onClick:fn},label);
+ m.useEffect(()=>{let ok=true;const read=async()=>{if(document.hidden)return;const {data,error}=await u.rpc('housegate_operations_v1',{payload:{op:'list'}});if(ok){if(error)msg(T('تعذر تحميل المعاينات','Visits unavailable'));else setVis(data||[])}};read();const timer=setInterval(read,60000);return()=>{ok=false;clearInterval(timer)}},[reload,email]);
+ const write=async(payload,form)=>{lock(true);msg('');try{const {error}=await u.rpc('housegate_operations_v1',{payload});if(error)throw error;form?.reset();edit(null);again(x=>x+1);refresh();msg(T('تم الحفظ','Saved'))}catch(e){msg(T('راجع الموعد وحالة العميل. اختار وقت مستقبلي غير محجوز.','Check the client status and choose a free future time.')+' '+e.message)}finally{lock(false)}};
+ const alerts=own.filter(c=>!['sold','lost'].includes(c.pipeline_stage)&&(c.follow_up_on&&c.follow_up_on<=today||c.pipeline_stage==='new'&&!c.last_contact_on)).map(c=>[c.name,c.follow_up_on&&c.follow_up_on<=today?c.follow_up_on:T('عميل جديد','New client')]);
+ const mine=vis.filter(x=>x.email===email&&x.outcome==='scheduled'&&followUpDate.format(new Date(x.at))<=today);
+ const count=alerts.length+mine.length;
+ const notice=m.useRef('');
+ const [notify,setNotify]=m.useState(false);
+ m.useEffect(()=>{const sig=JSON.stringify([alerts,mine.map(x=>x.id)]);if(notify&&notice.current&&notice.current!==sig&&count&&window.Notification?.permission==='granted'){try{new Notification('House Gate',{body:T('لديك تنبيهات جديدة في قسم العملاء','New alerts in Clients'),tag:'hg-team-reminder'})}catch{setNotify(false)}}notice.current=sig},[alerts,mine,notify]);
+ const available=clients.filter(c=>!['sold','lost'].includes(c.pipeline_stage));
+ const visible=vis.filter(x=>!filter||x.outcome===filter);
+ const options=Object.entries(states).map(([k,v])=>H('option',{key:k,value:k},v));
+ return H('div',{className:'hgops'},
+ H('details',{className:'hgbox'},H('summary',{'aria-live':'polite'},T('تنبيهاتي','My alerts')+' · '+count),window.Notification&&action(notify?T('إيقاف إشعارات الجلسة','Mute session alerts'):T('تفعيل إشعارات المتصفح أثناء فتح العملاء','Enable browser alerts while Clients is open'),async()=>{if(notify){setNotify(false);return}try{const granted=await Notification.requestPermission();setNotify(granted==='granted');if(granted!=='granted')alert(T('الإشعارات غير متاحة','Notifications unavailable'))}catch{alert(T('الإشعارات غير متاحة','Notifications unavailable'))}}),count?H('ul',null,...[...alerts,...mine.map(x=>[x.client,x.place+' · '+fmt(x.at)])].map(([a,b],i)=>H('li',{key:i},a+' · '+b))):T('مفيش تنبيهات','No alerts')),
+ H('details',{className:'hgbox'},H('summary',null,T('جدول المعاينات','Viewing calendar')+' · '+vis.filter(x=>x.outcome==='scheduled').length),
+ H('small',null,T('توقيت القاهرة','Cairo time')),H('form',{className:'hgline',onSubmit:e=>{e.preventDefault();write({op:'book',...Object.fromEntries(new FormData(e.currentTarget))},e.currentTarget)}},
+ H('label',null,T('العميل','Client'),H('select',{name:'client',required:true},H('option',{value:''},'—'),...available.map(c=>H('option',{key:c.id,value:c.id},c.name+' · '+(c.phone||"").slice(-4))))),
+ H('label',null,T('العقار أو المكان','Property or place'),H('input',{name:'place',list:'hgplaces',maxLength:180,required:true})),H('datalist',{id:'hgplaces'},...(inventory.properties||[]).map(r=>H('option',{key:r.id,value:r.code+' · '+r.title}))),
+ H('label',null,T('الموعد','Date and time'),H('input',{name:'time',type:'datetime-local',required:true,min:today+'T00:00'})),
+ H('button',{className:'button primary',disabled:busy},T('حجز معاينة','Book viewing'))),
+ H('p',{role:'status'},message),H('select',{'aria-label':T('حالة المعاينة','Visit status'),value:filter,onChange:e=>choose(e.target.value)},H('option',{value:''},T('الكل','All')),...options),
+ !visible.length&&H('p',null,T('لا توجد مواعيد','No appointments')),
+ ...visible.map(x=>H('article',{className:'hgvisit',key:x.id},H('b',null,fmt(x.at)+' · '+x.client),H('div',null,x.place+' · '+states[x.outcome]+(manager?' · '+(members.find(y=>y.email===x.email)?.name||x.email):'')),x.result,x.outcome==='scheduled'&&(editing!==x.id?action(T('تسجيل النتيجة','Record result'),()=>edit(x.id)):H('form',{className:'hgline',onSubmit:e=>{e.preventDefault();write({op:'finish',id:x.id,client:x.client_id,...Object.fromEntries(new FormData(e.currentTarget))})}},H('select',{name:'outcome'},...options.slice(1)),H('input',{name:'result',maxLength:900,placeholder:T('ملاحظات','Notes')}),H('button',{className:'button primary',disabled:busy},T('حفظ','Save')),action(T('رجوع','Back'),()=>edit(null))))))));
+}
+
+async function loadClients(signal){
+ const all=[];
+ for(let i=0;;i+=500){
+ const page=await u.from('housegate_clients').select(M).order('created_at',{ascending:false}).order('id').range(i,i+499).abortSignal(signal);
+ if(page.error)return page;all.push(...page.data);if(page.data.length<500)return {data:all};
+ }
+}
 function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inventoryRequest, initialLocations = [] }) {
-  const [inventory, setInventory] = m.useState({});
+  const [inventory, setInventory] = m.useState({});const [crmTick,tickCRM]=m.useState(0);
 
   const clientTheme = useClientTheme();
   let { language: h, toggleLanguage: g } = d(s),
@@ -1268,11 +1305,7 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
     async function t() {
       let [t, n] = await Promise.all([
         u.rpc(`housegate_crm_access_v1`).abortSignal(e.signal),
-        u
-          .from(`housegate_clients`)
-          .select(M)
-          .order(`created_at`, { ascending: !1 })
-          .abortSignal(e.signal),
+        loadClients(e.signal),
       ]);
       if (!e.signal.aborted) {
         if (t.error || n.error || !t.data) {
@@ -1289,7 +1322,7 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
       }),
       () => e.abort()
     );
-  }, [I, e.email]),
+  }, [I, e.email,crmTick]),
     (0, m.useEffect)(() => {
       R.current?.focus();
     }, [E?.id, z]));
@@ -1318,6 +1351,9 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
     };
   }, []);
   const followups = y === "followups";
+  const [keyword,setKeyword]=m.useState(''),[limit,showMore]=m.useState(50);
+  m.useEffect(()=>{showMore(50)},[y,keyword,stageFilter,dueFilter]);
+  m.useEffect(()=>{if(!S||z)return;const timer=setInterval(()=>{if(!document.hidden)tickCRM(n=>n+1)},90000);return()=>clearInterval(timer)},[!!S,z]);
   const ownClients = S?.clients.filter(client => client.assignee_email === e.email.trim().toLowerCase()) ?? [];
   const due = dueClientFollowUps(ownClients, today);
   const dueToday = due.filter(client => client.follow_up_on === today).length;
@@ -1326,10 +1362,10 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
     H = e.canManageTeam === !0 && S?.manager && y === `permissions`,
     U = S?.manager && y === `campaigns`,
     W = !H && !U,
-    G = followups
+    G = (followups
       ? due.filter(client => dueFilter === "all" || (dueFilter === "today" && client.follow_up_on === today)
         || (dueFilter === "overdue" && client.follow_up_on < today))
-      : (V ? S.clients : ownClients).filter(client=>!stageFilter || (client.pipeline_stage ?? "new") === stageFilter),
+      : (V ? S.clients : ownClients).filter(client=>!stageFilter || (client.pipeline_stage ?? "new") === stageFilter)).filter(c=>!keyword||followups||[c.name,c.phone,c.request].join(" ").toLowerCase().includes(keyword.toLowerCase())),
     K = new Intl.DateTimeFormat(h === `ar` ? `ar-EG` : `en-GB`, {
       dateStyle: `medium`,
       timeZone: `UTC`,
@@ -1668,7 +1704,9 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                 }),
               ],
             }),
-          W && !followups && S && !E && v.jsxs("label", {
+          W && S && !E && v.jsx(VisitDesk,{clients:S.clients,own:ownClients,email:B,inventory,lang:h,refresh:()=>tickCRM(n=>n+1),today,manager:S.manager,members:a}),
+          W && !followups && S && !E && v.jsx('input',{type:'search',className:'hgsearch',placeholder:h==='ar'?'بحث بالاسم أو الرقم أو الطلب':'Search name, phone or request',value:keyword,onChange:event=>setKeyword(event.target.value)}),
+          W && !followups && S && !E && v.jsxs("label" , {
             className:"client-stage-filter",
             children:[_("مرحلة العميل"),v.jsxs("select",{
               value:stageFilter,onChange:event=>setStageFilter(event.target.value),
@@ -1686,6 +1724,7 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                 },key)
               ),
           }),
+          W&&!E&&G.length>limit&&v.jsx("button",{className:"button secondary",onClick:()=>showMore(n=>n+50),children:(h==="ar"?"عرض المزيد":"Show more")+" · "+(G.length-limit)}),
           W &&
             (w
               ? (0, v.jsxs)(`div`, {
@@ -1716,7 +1755,7 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                     })
                   : (0, v.jsx)(`ul`, {
                       className: `client-list`,
-                      children: G.map((client) =>
+                      children: G.slice(0,limit).map((client) =>
                         v.jsx(
                           ClientRecord,
                           {
