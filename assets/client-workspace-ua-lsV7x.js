@@ -1119,16 +1119,7 @@ function ClientPreferences({client, locations, update, t}) {
   ]});
 }
 
-function ClientFollowup({client,translate,onSaved}) {
-  const ar=document.documentElement.lang!=='en',tr=(a,b)=>ar?a:b;
-  const [open,setOpen]=m.useState(false),[outcome,setOutcome]=m.useState('contacted'),[next,setNext]=m.useState(client.follow_up_on||''),[notes,setNotes]=m.useState(''),[rows,setRows]=m.useState([]),[busy,setBusy]=m.useState(false),[error,setError]=m.useState(''),[reload,setReload]=m.useState(0),[requestId,setRequestId]=m.useState(()=>crypto.randomUUID());
-  const outcomes=[['no_answer',tr('لم يرد','No answer')],['contacted',tr('تم التواصل','Contacted')],['interested',tr('مهتم','Interested')],['viewing',tr('معاينة','Viewing')],['not_interested',tr('غير مهتم','Not interested')],['sold',tr('تم البيع','Sold')]];
-  m.useEffect(()=>{if(!open)return;let active=true;u.rpc('housegate_client_followups_v1',{selected_client:client.id}).then(({data,error})=>{if(active){if(error)setError(error.message);else setRows(data||[]);}});return()=>{active=false;};},[open,client.id,reload]);
-  const submit=async()=>{setBusy(true);setError('');try{const {data,error}=await u.rpc('housegate_record_followup_v1',{payload:{id:requestId,client_id:client.id,outcome,next_on:next||null,notes}});if(error)throw error;onSaved(data);setNotes('');setRequestId(crypto.randomUUID());setReload(x=>x+1);}catch(e){setError(e.message||String(e));}finally{setBusy(false);}};
-  return v.jsxs('div',{className:'client-followup',children:[v.jsx('button',{type:'button',className:'button secondary',onClick:()=>setOpen(x=>!x),children:tr('تسجيل متابعة / السجل','Record follow-up / history')}),open&&v.jsxs('div',{style:{display:'grid',gap:8,marginTop:8},children:[v.jsxs('label',{children:[tr('نتيجة المتابعة','Outcome'),v.jsx('select',{value:outcome,onChange:e=>setOutcome(e.target.value),children:outcomes.map(([key,label])=>v.jsx('option',{value:key,children:label},key))})]}),v.jsxs('label',{children:[tr('المتابعة القادمة','Next follow-up'),v.jsx('input',{type:'date',min:followUpDate.format(new Date()),value:next,onChange:e=>setNext(e.target.value)})]}),v.jsxs('label',{children:[tr('ملاحظات','Notes'),v.jsx('textarea',{value:notes,maxLength:2000,onChange:e=>setNotes(e.target.value)})]}),v.jsx('button',{type:'button',className:'button primary',disabled:busy||(!next&&!['sold','not_interested'].includes(outcome)),onClick:submit,children:busy?tr('جاري الحفظ','Saving'):tr('حفظ المتابعة','Save follow-up')}),error&&v.jsx('p',{role:'alert',children:error}),v.jsx('h4',{children:tr('سجل المتابعات','Follow-up history')}),...rows.map(r=>v.jsxs('div',{style:{borderTop:'1px solid currentColor',paddingTop:8},children:[v.jsx('strong',{children:r.actor_name}), ' · ',new Date(r.occurred_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'Africa/Cairo'}),' · ',outcomes.find(([k])=>k===r.outcome)?.[1]||r.outcome,v.jsx('p',{children:r.notes||''})]},r.id))]})]});
-}
-
-function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit, onSaved }) {
+function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit }) {
   const [expanded, setExpanded] = m.useState(false);
   const {
     name,
@@ -1216,7 +1207,6 @@ function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit
             }),
             request && v.jsx("p", { dir: "auto", children: request }),
             expanded && v.jsx(ClientMatches,{client,inventory,translate}),
-            expanded && v.jsx(ClientFollowup,{client,translate,onSaved}),
             facts.length > 0 &&
               v.jsx("dl", {
                 children: facts.map(([label, value]) =>
@@ -1733,7 +1723,6 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                             dateFormat: K,
                             translate: _,
                             edit: q,
-                            onSaved:updated=>C(prev=>prev&&({...prev,clients:prev.clients.map(c=>c.id===updated.id?{...c,...updated}:c)})),
                           },
                           client.id,
                         ),
