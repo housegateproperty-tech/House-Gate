@@ -13100,6 +13100,7 @@ var b = `house-gate-language`,
     "مفيش مناطق مضافة لسه.": `No districts added yet.`,
     "نقل العقارات وحذف المنطقة": `Move properties and delete`,
     "إدارة الفريق": `Team management`,
+    "مركز الإدارة": `Management Center`,
     "متابعات النهارده": "Today's follow-ups",
     "النهارده": "Today",
     "متأخرة": "Overdue",
@@ -14601,6 +14602,7 @@ var gn = (e) => [...new Set(e.map((e) => e.city))],
     archive: `أرشيف المبيعات`,
     my_properties: `داشبورد العقارات`,
     team_properties: `داشبورد المدير`,
+    management: `مركز الإدارة`,
     locations: `المدن والمناطق`,
     team: `إدارة الفريق`,
   },
@@ -15778,6 +15780,45 @@ function possiblePropertyDuplicates(payload, inventory) {
   return candidates;
 }
 
+function ManagementCenter({language,snapshot,user,onEdit,onAdd,onOpen,t}) {
+  const ar=(language||document.documentElement.lang)!=='en', tr=(a,b)=>ar?a:b;
+  const [tab,setTab]=d.useState('staff'),[search,setSearch]=d.useState(''),[day,setDay]=d.useState(cairoPropertyDate.format(new Date())),[endDay,setEndDay]=d.useState(cairoPropertyDate.format(new Date())),[employee,setEmployee]=d.useState(''),[offset,setOffset]=d.useState(0),[reload,setReload]=d.useState(0),[state,setState]=d.useState({loading:true}),[form,setForm]=d.useState(null),[busy,setBusy]=d.useState(false),[error,setError]=d.useState(''),[history,setHistory]=d.useState(null);
+  const props=snapshot.properties??[],members=snapshot.members??[];
+  const rpc=async(name,args={})=>{const {data,error}=await Wc.rpc(name,args);if(error)throw error;return data;};
+  d.useEffect(()=>{let active=true;setState({loading:true});(async()=>{try{let data;if(tab==='owners'){
+data=await rpc('housegate_owner_directory_v1',{search_text:search,page_offset:offset});
+const ids=new Set(props.filter(r=>search.trim()&&String(r.code||'').toLowerCase()===search.trim().toLowerCase()).map(r=>r.id));
+if(ids.size&&offset===0){const matches=new Set(data.links.filter(l=>ids.has(l.property_id)).map(l=>l.owner_id));for(let n=0;matches.size;n+=50){const page=await rpc('housegate_owner_directory_v1',{search_text:'',page_offset:n});for(const o of page.owners)if(matches.delete(o.id)&&!data.owners.some(x=>x.id===o.id))data.owners.unshift(o);if(n+50>=page.total)break;}}
+}else if(tab==='clients'){const access=await rpc('housegate_crm_access_v1');if(access!=='manager')throw Error('manager_required');const rows=[];for(let i=0;;i+=500){const {data,error}=await Wc.from('housegate_clients').select('id,name,assignee_email,last_contact_on,follow_up_on,pipeline_stage').order('id').range(i,i+499);if(error)throw error;rows.push(...data);if(data.length<500)break;}data={rows};}else data=await rpc('housegate_team_activity_v2',{start_on:day,end_on:endDay,employee,page_offset:offset});if(active)setState({data});}catch(e){if(active)setState({error:e.message||String(e)});}})();return()=>{active=false;};},[tab,search,day,endDay,employee,offset,reload,user.id]);
+  const button=(label,fn,primary=false,disabled=false)=>p.jsx('button',{type:'button',className:'button '+(primary?'primary':'secondary'),onClick:fn,disabled,children:label});
+  const input=(label,value,fn,type='text')=>p.jsxs('label',{children:[label,p.jsx('input',{type,value,onChange:e=>fn(e.target.value)})]});
+  const table=(headers,rows)=>p.jsx('div',{className:'hg-mgmt-scroll',children:p.jsxs('table',{className:'hg-mgmt-table',children:[p.jsx('thead',{children:p.jsx('tr',{children:headers.map((h,i)=>p.jsx('th',{children:h},i))})}),p.jsx('tbody',{children:rows.length?rows.map((row,i)=>p.jsx('tr',{children:row.map((cell,j)=>p.jsx('td',{children:cell},j))},i)):p.jsx('tr',{children:p.jsx('td',{colSpan:headers.length,children:tr('لا توجد نتائج','No results')})})})]})});
+  const nameFor=email=>members.find(x=>x.email===email)?.name||email||'—';
+  const [late,setLate]=d.useState(false),[code,setCode]=d.useState('');
+  const changeTab=x=>{setLate(false);setTab(x);setOffset(0);setSearch('');setForm(null);setHistory(null);setError('');};
+  const save=async()=>{setBusy(true);setError('');try{await rpc('housegate_save_owner_v1',{payload:{id:form.id||null,version:form.version,name:form.name.trim(),phones:form.phones.split(/[,،\n]+/).map(x=>x.trim()).filter(Boolean),notes:form.notes,property_ids:form.property_ids}});setForm(null);setReload(x=>x+1);}catch(e){setError(e.message||String(e));}finally{setBusy(false);}};
+  const details=async c=>{setHistory({name:c.name,loading:true});try{setHistory({name:c.name,rows:await rpc('housegate_client_followups_v1',{selected_client:c.id})});}catch(e){setHistory({name:c.name,error:e.message||String(e)});}};
+  const data=state.data??{},owners=data.owners??[],links=data.links??[],staff=data.summary??[],events=data.events??[],rows=data.rows??[];
+  const labelAction=x=>({created:tr('إضافة','Added'),updated:tr('تعديل','Edited'),deleted:tr('حذف','Deleted'),followup:tr('متابعة','Follow-up')})[x]||x;
+  const fmt=x=>x?new Date(x).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'Africa/Cairo'}):'—';
+  const openForm=o=>{setCode('');setError('');setForm(o?{...o,phones:(o.phones??[]).join(', '),property_ids:o.property_ids??[],notes:o.notes??''}:{name:'',phones:'',notes:'',property_ids:[]});};
+  const stage=x=>({new:tr('جديد','New'),contacted:tr('تم التواصل','Contacted'),viewing:tr('معاينة','Viewing'),sold:tr('تم البيع','Sold')})[x]||x;
+  return p.jsxs('section',{className:'panel hg-management',children:[p.jsx('h1',{children:tr('مركز الإدارة','Management Center')}),p.jsxs('div',{className:'hg-mgmt-tabs major',children:[button(tr('شغل الفريق','Team'),()=>{setEmployee('');changeTab('staff')},tab!=='owners'),button(tr('الملاك','Owners'),()=>changeTab('owners'),tab==='owners')]}),
+tab!=='owners'&&p.jsx('div',{className:'hg-mgmt-tabs',children:[['staff',tr('ملخص','Overview')],['activity',tr('سجل النشاط','Activity')],['clients',tr('متابعة العملاء','Client progress')]].map(([id,label])=>button(label,()=>changeTab(id),tab===id))}),
+button(tr('تحديث','Refresh'),()=>setReload(x=>x+1)),(tab==='owners'||tab==='clients')&&input(tr('بحث','Search'),search,x=>{setSearch(x);setOffset(0);},'search'),(tab==='staff'||tab==='activity')&&p.jsxs('div',{className:'hg-mgmt-tabs',children:[input(tr('من تاريخ','From'),day,x=>{if(x){setDay(x);if(x>endDay)setEndDay(x);setOffset(0);}},'date'),input(tr('إلى تاريخ','To'),endDay,x=>{if(x){setEndDay(x);if(x<day)setDay(x);setOffset(0);}},'date'),p.jsxs('label',{children:[tr('الموظف','Employee'),p.jsxs('select',{value:employee,onChange:e=>{setEmployee(e.target.value);setOffset(0);},children:[p.jsx('option',{value:'',children:tr('الكل','All')}),...staff.map(x=>p.jsx('option',{value:x.email,children:x.name},x.email))]})]})]}),state.loading&&p.jsx('p',{children:tr('جاري التحميل…','Loading…')}),state.error&&p.jsx('p',{role:'alert',children:tr('تعذر التحميل: ','Unable to load: ')+state.error}),error&&p.jsx('p',{role:'alert',children:error}),
+  tab==='owners'&&!state.error&&p.jsxs(p.Fragment,{children:[button(tr('إضافة مالك','Add owner'),()=>openForm(null),true),form&&p.jsxs('div',{className:'hg-mgmt-owner',children:[input(tr('اسم المالك','Owner name'),form.name,x=>setForm(f=>({...f,name:x}))),input(tr('الأرقام (افصل بفاصلة)','Phones (comma-separated)'),form.phones,x=>setForm(f=>({...f,phones:x}))),input(tr('ملاحظات','Notes'),form.notes,x=>setForm(f=>({...f,notes:x}))),p.jsx('h3',{children:tr('ربط العقارات','Link properties')}),input(tr('كود أو اسم العقار','Property code or title'),code,setCode,'search'),p.jsx('div',{style:{maxHeight:220,overflow:'auto'},children:props.filter(r=>[r.code,r.title].join(' ').toLowerCase().includes(code.toLowerCase())).map(r=>{const linked=links.find(l=>l.property_id===r.id&&l.owner_id!==form.id);return p.jsxs('label',{style:{display:'block'},children:[p.jsx('input',{type:'checkbox',checked:form.property_ids.includes(r.id),disabled:!!linked,onChange:e=>setForm(f=>({...f,property_ids:e.target.checked?[...f.property_ids,r.id]:f.property_ids.filter(id=>id!==r.id)}))}),r.code||'', ' ',r.title,linked?tr(' (مرتبط)',' (linked)'):'']},r.id);})}),button(tr('حفظ','Save'),save,true,busy||!form.name.trim()||!form.phones.trim()),button(tr('إلغاء','Cancel'),()=>setForm(null),false,busy)]}),table([tr('المالك','Owner'),tr('الأرقام','Phones'),tr('العقارات','Properties'),tr('إجراء','Action')],owners.map(o=>[o.name,(o.phones??[]).join(' / '),(o.property_ids??[]).map(id=>{const r=props.find(x=>x.id===id);return r?p.jsx('span',{style:{display:'block'},children:[r.code||'', ' ',r.title]}):id;}),button(tr('تعديل','Edit'),()=>openForm(o))])),p.jsx('p',{children:tr('الأرقام القديمة في تفاصيل العقارات لم تُنقل تلقائيًا.','Legacy property contact numbers have not been automatically imported.')})]}),
+  tab==='staff'&&!state.loading&&!state.error&&p.jsxs(p.Fragment,{children:[
+p.jsx('small',{children:tr('بتوقيت القاهرة · الإضافات حسب سجل النشاط. اضغط على اسم الموظف لعرض التفاصيل.','Cairo time · Additions from logged activity. Select a name for details.')}),
+p.jsx('div',{className:'team-grid',children:staff.filter(x=>!employee||x.email===employee).map(x=>p.jsxs('article',{children:[
+button(x.name,()=>{setEmployee(x.email);changeTab('activity')}),
+p.jsx('dl',{children:[[tr('عقارات جديدة','Properties added'),x.property_added],[tr('تعديلات عقارات','Property edits'),x.property_edited],[tr('عملاء جدد','New clients'),x.client_added],[tr('تعديلات عملاء','Client edits'),x.client_edited],[tr('متابعات','Follow-ups'),x.followups]].map(([k,n])=>p.jsxs('div',{children:[p.jsx('dt',{children:k}),p.jsx('dd',{children:n??0})]},k))}),
+p.jsx('small',{children:tr('إجمالي العقارات الحالية · ','Current inventory · ')+(x.property_total??'—')})]},x.email))}),
+button(tr('متأخر أو بدون تواصل حتى الآن · ','Overdue or untouched now · ')+(data.attention_total??0),()=>{changeTab('clients');setLate(true)})]}),
+  tab==='activity'&&table([tr('الوقت','Time'),tr('الموظف','Employee'),tr('الإجراء','Action'),tr('البيان','Record')],events.map(x=>[fmt(x.occurred_at),x.actor_name,labelAction(x.action),x.entity_name])),
+  tab==='clients'&&p.jsxs(p.Fragment,{children:[p.jsx('small',{children:tr('الحالة الحالية لجميع التواريخ','Current status across all dates')}),employee&&button(nameFor(employee)+' ×',()=>setEmployee('')),button(late?tr('عرض الكل','Show all'):tr('متأخر أو بدون تواصل','Overdue or untouched'),()=>setLate(!late),late),table([tr('العميل','Client'),tr('المسؤول','Assignee'),tr('آخر تواصل','Last contact'),tr('القادم','Next contact'),tr('المرحلة','Stage'),tr('السجل','History')],rows.filter(c=>!employee||employee===c.assignee_email).filter(c=>!late||c.pipeline_stage!=='sold'&&(!c.last_contact_on||c.follow_up_on&&c.follow_up_on<cairoPropertyDate.format(new Date()))).filter(c=>[c.name,nameFor(c.assignee_email)].join(' ').toLowerCase().includes(search.toLowerCase())).map(c=>[c.name,nameFor(c.assignee_email),c.last_contact_on||'—',c.follow_up_on||'—',stage(c.pipeline_stage),button(tr('المتابعات','Follow-ups'),()=>details(c))])),history&&p.jsxs('div',{children:[p.jsx('h3',{children:history.name}),button(tr('إغلاق','Close'),()=>setHistory(null)),history.loading?tr('جاري التحميل','Loading'):history.error||table([tr('الوقت','Time'),tr('الموظف','Employee'),tr('النتيجة','Outcome'),tr('الملاحظات','Notes')],(history.rows??[]).map(x=>[fmt(x.occurred_at),x.actor_name,x.outcome,x.notes]))]})]}),
+  (tab==='owners'||tab==='activity')&&!state.loading&&p.jsxs('div',{className:'hg-mgmt-tabs',children:[button(tr('السابق','Previous'),()=>setOffset(x=>Math.max(0,x-50)),false,offset===0),button(tr('التالي','Next'),()=>setOffset(x=>x+50),false,offset+50>=(data.total??0))]})]});
+}
+
 function Dn({
   user: e,
   initial: t,
@@ -16263,6 +16304,7 @@ function Dn({
                         }),
                     ],
                   }),
+                h === "management" && Mt && !ne && p.jsx(ManagementCenter, {snapshot:f,user:inventoryUser,onEdit:record=>j({type:"property",record}),onAdd:()=>j({type:"property"}),onOpen:record=>j({type:"detail",record}),t:l}),
                 (h === "my_properties" || (h === "team_properties" && Mt)) && p.jsx(PropertyDashboard, {
                   key: h, user: f.user ?? e, records: Nt, contributors: f.propertyContributors,
                   manager: h === "team_properties", onOpen: record => j({type: "detail", record}), t: l,
@@ -18050,7 +18092,7 @@ var kn = [
   { id: `properties`, name: `العقارات`, Icon: de },
   { id: `clients`, name: `العملاء`, Icon: Re },
 ];
-function An({ initialLanguage: e, openSection: t }) {
+function An({ initialLanguage: e, openSection: t, manager=false }) {
   let { language: n, toggleLanguage: r } = et(e),
     i = S(n),
     a = n === `ar` ? D : ue;
@@ -18074,7 +18116,7 @@ function An({ initialLanguage: e, openSection: t }) {
           }),
           (0, p.jsx)(`div`, {
             className: `workspace-section-grid`,
-            children: kn.map(({ id: e, name: n, Icon: r }) =>
+            children: [...kn,...(manager?[{id:"management",name:"مركز الإدارة",Icon:Re}]:[])].map(({ id: e, name: n, Icon: r }) =>
               (0, p.jsxs)(
                 `button`,
                 {
@@ -29431,7 +29473,7 @@ var qc = (0, d.lazy)(() =>
     ),
   ),
   Jc = `house-gate-sign-in-section`,
-  Yc = (e) => (e === `properties` || e === `clients` ? e : null),
+  Yc = (e) => (e === `properties` || e === `clients` || e === `management` ? e : null),
   Xc = document.cookie
     .split(`;`)
     .some((e) => e.trim() === `house-gate-language=en`)
@@ -29455,6 +29497,9 @@ function Zc() {
     [m, h] = (0, d.useState)(!1),
     [g, _] = (0, d.useState)(!1),
     v = i?.user.id;
+  const [mgAccess,setMgAccess]=d.useState(null);
+  d.useEffect(()=>{let alive=true;setMgAccess(null);if(v)Wc.rpc('housegate_management_access_v1').then(({data,error})=>{if(alive)setMgAccess({id:v,allowed:!error&&data===true});}).catch(()=>{if(alive)setMgAccess({id:v,allowed:false});});return()=>{alive=false;};},[v,c]);
+  const mgAllowed=mgAccess?.id===v&&mgAccess?.allowed===true;
   ((0, d.useEffect)(() => {
     let e = () => t(Yc(location.hash.slice(1)));
     return (
@@ -29545,13 +29590,13 @@ function Zc() {
   let ee = o?.userId === v ? o : void 0,
     S = document.documentElement.lang === `en` ? `en` : `ar`,
     C;
-  if (!e) C = (0, p.jsx)(An, { initialLanguage: S, openSection: y });
+  if (!e) C = (0, p.jsx)(An, { initialLanguage: S, openSection: y, manager:mgAllowed });
   else if (i === void 0 || (i && !ee)) C = (0, p.jsx)(Qc, { language: S });
   else if (i && ee?.status === `ready`) {
     let t = () => y(null),
       n = () => void x();
     C =
-      e === `properties`
+      e === `management` ? (mgAccess===null ? p.jsx(Qc,{language:S}) : mgAllowed ? p.jsxs('main',{className:'workspace-picker hg-mgmt-main',children:[p.jsxs('header',{className:'workspace-picker-header',children:[p.jsx($e,{}),p.jsx('button',{className:'button secondary',onClick:t,children:S==='ar'?'الرجوع للأقسام':'Back to sections'})]}),p.jsx(ManagementCenter,{language:S,snapshot:ee.workspace,user:ee.workspace.user,onOpen:()=>y('properties'),t:()=>{}})]}) : p.jsxs('main',{className:'entry',children:[p.jsx('p',{role:'alert',children:S==='ar'?'هذا القسم للمدير فقط':'Managers only'}),p.jsx('button',{className:'button',onClick:t,children:S==='ar'?'الرجوع للأقسام':'Back to sections'})]})) : e === `properties`
         ? (0, p.jsx)(Dn, {
             user: ee.workspace.user,
             initial: ee.workspace,
