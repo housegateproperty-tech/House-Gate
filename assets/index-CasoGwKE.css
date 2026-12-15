@@ -56,3 +56,9 @@
 .team-grid dl div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #84959c33}
 .team-grid dd{margin:0;font-weight:700}.team-grid small{display:block;margin-top:14px}
 .hg-management td{overflow-wrap:anywhere;min-width:95px}.hg-management small{font-size:14px}
+
+/* Keep the header on navy, but use the active theme inside the management panel. */
+.workspace-picker.hg-mgmt-main .hg-management{color:var(--text);background:var(--panel)}
+.hg-management :is(input:not([type=checkbox]),select,textarea,option){color:var(--text);background-color:var(--field)}
+.hg-management small{color:var(--sub)}
+.hg-management .team-grid dd{color:var(--text)}
