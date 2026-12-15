@@ -1262,9 +1262,13 @@ function VisitDesk({clients,own,email,inventory,lang,refresh,today,manager,membe
  const available=clients.filter(c=>!['sold','lost'].includes(c.pipeline_stage));
  const visible=vis.filter(x=>!filter||x.outcome===filter);
  const options=Object.entries(states).map(([k,v])=>H('option',{key:k,value:k},v));
- return H('div',{className:'hgops'},
- H('details',{className:'hgbox',name:'hg-overview'},H('summary',{'aria-live':'polite'},T('تنبيهاتي','My alerts'),H('b',{},count)),window.Notification&&action(notify?T('إيقاف إشعارات الجلسة','Mute session alerts'):T('تفعيل إشعارات المتصفح أثناء فتح العملاء','Enable browser alerts while Clients is open'),async()=>{if(notify){setNotify(false);return}try{const granted=await Notification.requestPermission();setNotify(granted==='granted');if(granted!=='granted')alert(T('الإشعارات غير متاحة','Notifications unavailable'))}catch{alert(T('الإشعارات غير متاحة','Notifications unavailable'))}}),count?H('ul',null,...[...alerts,...mine.map(x=>[x.client,x.place+' · '+fmt(x.at)])].map(([a,b],i)=>H('li',{key:i},a+' · '+b))):T('مفيش تنبيهات','No alerts')),
- H('details',{className:'hgbox',name:'hg-overview'},H('summary',null,H('span',{className:'hg-long'},T('جدول المعاينات','Viewing calendar')),H('span',{className:'hg-short'},T('المعاينات','Viewings')),H('b',{},vis.filter(x=>x.outcome==='scheduled').length)),
+ const [panel,setPanel]=m.useState('');
+ const bell=T('تنبيهاتي','My alerts'), calendar=T('جدول المعاينات','Viewing calendar');
+ const shortcut=(id,emoji,label,num)=>H('button',{className:'hg-shortcut',type:'button',title:label,'aria-label':label+' · '+num,'aria-controls':'hg-'+id,'aria-expanded':panel===id,onClick:()=>setPanel(old=>old===id?'':id)},H('span',{'aria-hidden':true},emoji),num>0&&H('b',{'aria-hidden':true},num>99?'99+':num));
+ return H(m.Fragment,null,
+ H('div',{className:'hg-shortcuts'},shortcut('alerts','🔔',bell,count),shortcut('visits','📅',calendar,vis.filter(x=>x.outcome==='scheduled').length)),
+ H('section',{className:'hgbox hg-desk',id:'hg-alerts',hidden:panel!=='alerts','aria-label':bell},H('strong',null,bell+' · '+count),window.Notification&&action(notify?T('إيقاف إشعارات الجلسة','Mute session alerts'):T('تفعيل إشعارات المتصفح أثناء فتح العملاء','Enable browser alerts while Clients is open'),async()=>{if(notify){setNotify(false);return}try{const granted=await Notification.requestPermission();setNotify(granted==='granted');if(granted!=='granted')alert(T('الإشعارات غير متاحة','Notifications unavailable'))}catch{alert(T('الإشعارات غير متاحة','Notifications unavailable'))}}),count?H('ul',null,...[...alerts,...mine.map(x=>[x.client,x.place+' · '+fmt(x.at)])].map(([a,b],i)=>H('li',{key:i},a+' · '+b))):T('مفيش تنبيهات','No alerts')),
+ H('section',{className:'hgbox hg-desk',id:'hg-visits',hidden:panel!=='visits','aria-label':calendar},H('strong',null,calendar),
  H('small',null,T('توقيت القاهرة','Cairo time')),H('form',{className:'hgline',onSubmit:e=>{e.preventDefault();write({op:'book',...Object.fromEntries(new FormData(e.currentTarget))},e.currentTarget)}},
  H('label',null,T('العميل','Client'),H('select',{name:'client',required:true},H('option',{value:''},'—'),...available.map(c=>H('option',{key:c.id,value:c.id},c.name+' · '+(c.phone||"").slice(-4))))),
  H('label',null,T('العقار أو المكان','Property or place'),H('input',{name:'place',list:'hgplaces',maxLength:180,required:true})),H('datalist',{id:'hgplaces'},...(inventory.properties||[]).map(r=>H('option',{key:r.id,value:r.code+' · '+r.title}))),
@@ -1486,7 +1490,9 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
           (0, v.jsxs)(`div`, {
             className: `clients-heading`,
             children: [
-              (0, v.jsxs)(`div`, {
+          W && S && !E && v.jsx(VisitDesk,{clients:S.clients,own:ownClients,email:B,inventory,lang:h,refresh:()=>tickCRM(n=>n+1),today,manager:S.manager,members:a}),
+
+              (0, v.jsxs)(`div`, { className:"hg-client-title",
                 children: [
                   (0, v.jsx)(`span`, { children: e.name }),
                   (0, v.jsx)(`h1`, { children: _(`العملاء`) }),
@@ -1711,7 +1717,6 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                 }),
               ],
             }),
-          W && S && !E && v.jsx(VisitDesk,{clients:S.clients,own:ownClients,email:B,inventory,lang:h,refresh:()=>tickCRM(n=>n+1),today,manager:S.manager,members:a}),
           W && !followups && S && !E && v.jsx('input',{type:'search',className:'hgsearch',placeholder:h==='ar'?'بحث بالاسم أو الرقم أو الطلب':'Search name, phone or request',value:keyword,onChange:event=>setKeyword(event.target.value)}),
           W && !followups && S && !E && v.jsxs("label" , {
             className:"client-stage-filter",

@@ -184,3 +184,25 @@
 .clients-page nav.client-tabs .hg-more{font-size:13px}
 .clients-page nav.client-tabs .hg-more:not(:has(option:checked[value=""])){flex-grow:1.8}
 }
+
+.clients-page .clients-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center}
+.hg-client-title{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere}
+.clients-heading>.clients-toolbar{grid-column:3;grid-row:1}
+.hg-shortcuts{display:flex;grid-row:1;grid-column:2;gap:8px}
+.hg-shortcuts .hg-shortcut{border:1px solid var(--line);background:var(--panel);border-radius:12px;width:44px;height:44px;font-size:21px;padding:0;display:grid;place-items:center;position:relative;cursor:pointer}
+.hg-shortcut[aria-expanded=true],.hg-shortcut:hover{border-color:var(--accent);background:var(--tint)}
+.hg-shortcut b{position:absolute;inset-block-start:-5px;inset-inline-end:-5px;background:#e6ab80;color:#102633;min-width:18px;border-radius:12px;padding:1px 4px;font:700 11px/16px Arial}
+.clients-heading .hg-desk{grid-column:1/-1;grid-row:2;overflow-wrap:anywhere}
+.clients-heading .hg-desk[hidden]{display:none}
+.clients-heading .hg-desk :is(input,select,button){min-width:0;max-width:100%;white-space:normal}
+@media(max-width:740px){
+.clients-page .clients-heading{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.clients-heading>.hg-client-title{display:contents}
+.clients-heading>.hg-client-title span{grid-area:1/1;font-size:14px;overflow-wrap:anywhere}
+.clients-heading>.hg-client-title h1{grid-area:2/1}
+.clients-heading>.clients-toolbar{grid-area:2/2;justify-self:end}
+.clients-heading .hg-shortcuts{grid-area:1/2;justify-self:end;gap:8px}
+.clients-heading .hg-shortcut{width:42px;height:42px;font-size:20px}
+.clients-heading .hg-desk{grid-row:3}
+}
+.clients-page .hg-shortcuts .hg-shortcut span{font-size:21px;line-height:1}
