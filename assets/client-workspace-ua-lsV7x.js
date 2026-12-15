@@ -1263,8 +1263,8 @@ function VisitDesk({clients,own,email,inventory,lang,refresh,today,manager,membe
  const visible=vis.filter(x=>!filter||x.outcome===filter);
  const options=Object.entries(states).map(([k,v])=>H('option',{key:k,value:k},v));
  return H('div',{className:'hgops'},
- H('details',{className:'hgbox'},H('summary',{'aria-live':'polite'},T('تنبيهاتي','My alerts')+' · '+count),window.Notification&&action(notify?T('إيقاف إشعارات الجلسة','Mute session alerts'):T('تفعيل إشعارات المتصفح أثناء فتح العملاء','Enable browser alerts while Clients is open'),async()=>{if(notify){setNotify(false);return}try{const granted=await Notification.requestPermission();setNotify(granted==='granted');if(granted!=='granted')alert(T('الإشعارات غير متاحة','Notifications unavailable'))}catch{alert(T('الإشعارات غير متاحة','Notifications unavailable'))}}),count?H('ul',null,...[...alerts,...mine.map(x=>[x.client,x.place+' · '+fmt(x.at)])].map(([a,b],i)=>H('li',{key:i},a+' · '+b))):T('مفيش تنبيهات','No alerts')),
- H('details',{className:'hgbox'},H('summary',null,T('جدول المعاينات','Viewing calendar')+' · '+vis.filter(x=>x.outcome==='scheduled').length),
+ H('details',{className:'hgbox',name:'hg-overview'},H('summary',{'aria-live':'polite'},T('تنبيهاتي','My alerts'),H('b',{},count)),window.Notification&&action(notify?T('إيقاف إشعارات الجلسة','Mute session alerts'):T('تفعيل إشعارات المتصفح أثناء فتح العملاء','Enable browser alerts while Clients is open'),async()=>{if(notify){setNotify(false);return}try{const granted=await Notification.requestPermission();setNotify(granted==='granted');if(granted!=='granted')alert(T('الإشعارات غير متاحة','Notifications unavailable'))}catch{alert(T('الإشعارات غير متاحة','Notifications unavailable'))}}),count?H('ul',null,...[...alerts,...mine.map(x=>[x.client,x.place+' · '+fmt(x.at)])].map(([a,b],i)=>H('li',{key:i},a+' · '+b))):T('مفيش تنبيهات','No alerts')),
+ H('details',{className:'hgbox',name:'hg-overview'},H('summary',null,H('span',{className:'hg-long'},T('جدول المعاينات','Viewing calendar')),H('span',{className:'hg-short'},T('المعاينات','Viewings')),H('b',{},vis.filter(x=>x.outcome==='scheduled').length)),
  H('small',null,T('توقيت القاهرة','Cairo time')),H('form',{className:'hgline',onSubmit:e=>{e.preventDefault();write({op:'book',...Object.fromEntries(new FormData(e.currentTarget))},e.currentTarget)}},
  H('label',null,T('العميل','Client'),H('select',{name:'client',required:true},H('option',{value:''},'—'),...available.map(c=>H('option',{key:c.id,value:c.id},c.name+' · '+(c.phone||"").slice(-4))))),
  H('label',null,T('العقار أو المكان','Property or place'),H('input',{name:'place',list:'hgplaces',maxLength:180,required:true})),H('datalist',{id:'hgplaces'},...(inventory.properties||[]).map(r=>H('option',{key:r.id,value:r.code+' · '+r.title}))),
@@ -1460,10 +1460,10 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
               (0, v.jsxs)(`button`, {
                 className: `workspace-back`,
                 type: `button`,
-                onClick: f,
+                onClick: f, "aria-label": _(`الرجوع للأقسام`), title: _(`الرجوع للأقسام`),
                 children: [
                   (0, v.jsx)(i, { size: 16, "aria-hidden": `true` }),
-                  _(`الرجوع للأقسام`),
+                  v.jsx("span",{className:"hg-long",children:_(`الرجوع للأقسام`)}),
                 ],
               }),
               (0, v.jsx)(c, { language: h, onClick: g }),
@@ -1502,7 +1502,8 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                       type: `button`,
                       className: `button secondary`,
                       onClick: () => L((e) => e + 1),
-                      children: _(`تحديث`),
+                      "aria-label":h==="ar"?"تحديث":"Refresh", title:h==="ar"?"تحديث":"Refresh",
+                      children:v.jsx("svg",{width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round",children:v.jsx("path",{d:"M21 4v6h-6 M20.7 10A9 9 0 1 0 20 17"})}),
                     }),
                     (0, v.jsxs)(`button`, {
                       type: `button`,
@@ -1522,7 +1523,7 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                 v.jsx("button", {
                   type:"button", className:"button", "aria-pressed":followups,
                   onClick:() => {b("followups"); if (!W) L(value => value + 1);},
-                  children:_("متابعات النهارده"),
+                  children:[v.jsx("span",{className:"hg-long",children:_("متابعات النهارده")},"long"),v.jsx("span",{className:"hg-short",children:h==="ar"?"المتابعات":"Follow-ups"},"short")],
                 }),
                 (0, v.jsx)(`button`, {
                   type: `button`,
@@ -1560,6 +1561,12 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                     onClick: () => b(`permissions`),
                     children: _(`صلاحيات الفريق`),
                   }),
+                S.manager && v.jsxs("select",{className:"hg-more","aria-label":h==="ar"?"أقسام الإدارة":"Management sections",value:["team","campaigns","permissions"].includes(y)?y:"",
+                  onChange:event=>{const key=event.target.value;if(key){b(key);if(key==="team"&&!W)L(value=>value+1)}},
+                  children:[v.jsx("option",{value:"",disabled:true,children:h==="ar"?"المزيد":"More"}),
+                    v.jsx("option",{value:"team",children:_("قسم الفريق")}),
+                    v.jsx("option",{value:"campaigns",children:_("الحملات الإعلانية")}),
+                    e.canManageTeam===true && v.jsx("option",{value:"permissions",children:_("صلاحيات الفريق")})]}),
               ],
             }),
           U && (0, v.jsx)(x, { t: _ }),
@@ -1720,7 +1727,7 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
               ["overdue","متأخرة",due.length - dueToday]].map(([key,label,count]) =>
                 v.jsxs("button",{
                   type:"button", className:"button", "aria-pressed":dueFilter === key,
-                  onClick:() => setDueFilter(key), children:[_(label)," · ",count],
+                  onClick:() => setDueFilter(key), children:[key==="all"?v.jsxs(v.Fragment,{children:[v.jsx("span",{className:"hg-long",children:_(label)}),v.jsx("span",{className:"hg-short",children:h==="ar"?"الكل":"All"})]}):_(label)," · ",count],
                 },key)
               ),
           }),

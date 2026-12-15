@@ -29693,7 +29693,7 @@ function Zc() {
           );
   return (0, p.jsx)(te, {
     language: S,
-    skipCover: Uc || Yc(location.hash.slice(1)) !== null,
+    skipCover: true,
     children: (0, p.jsx)(`div`, {
       ref: n,
       tabIndex: -1,

@@ -133,3 +133,54 @@
 .hg-install{position:relative}.hg-install>div{position:absolute;inset-inline-end:0;top:105%;padding:16px;background:var(--panel);color:var(--text);max-width:75vw;width:260px;z-index:10;border-radius:12px;box-shadow:0 8px 24px #10273338}
 .hg-mgmt-main .desk-nav{flex-wrap:wrap;row-gap:8px}
 @media(max-width:760px){.hgops{grid-template-columns:minmax(0,1fr)}.workspace-picker-header{flex-wrap:wrap}.hg-install>div{position:fixed;inset:100px auto auto 10%}.hgline .button{padding:7px 10px;font-size:13px}.hgbox{padding:12px}}
+
+.clients-page .hg-short,.clients-page .hg-more{display:none}
+.clients-page .hgops summary b{margin-inline-start:8px;border-radius:8px;padding:3px 7px;background:var(--tint);color:var(--accent);font-size:.9em}
+@media(max-width:740px){
+.clients-page .hg-long,.clients-page nav.client-tabs button:nth-child(n+3){display:none}
+.clients-page .hg-short{display:inline}
+.clients-page .clients-header{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;gap:5px;flex-wrap:nowrap}
+.clients-header .brand{gap:6px;margin:0}
+.clients-header .brand .brand-mark{width:32px;height:32px}
+.clients-header .brand strong{font-size:10px}
+.clients-header .brand small{font-size:6px;margin-top:4px}
+.clients-page .clients-toolbar{gap:6px;flex-wrap:nowrap}
+.clients-page .clients-header button{height:40px;min-height:40px;min-width:37px;padding:0 7px;justify-content:center;font-size:13px}
+.clients-header button:nth-child(2) svg{display:none}
+.clients-page .clients-content{padding:18px 14px 36px}
+.clients-page .clients-heading{margin:0 0 16px;gap:5px}
+.clients-heading>div:first-child{min-width:0}
+.clients-heading>div:first-child span{font-size:13px;display:block;overflow-wrap:anywhere}
+.clients-page .clients-heading h1{font-size:26px;line-height:1.25;margin:3px 0 0}
+.clients-heading .button{height:40px;min-height:40px;white-space:nowrap;padding:0 10px;font-size:14px;gap:4px}
+.clients-page .client-tabs{flex-wrap:nowrap;gap:5px;margin-bottom:14px}
+.clients-page .client-tabs .button,.clients-page .client-tabs select.hg-more{display:flex;flex:1 1 0;justify-content:center;min-width:0;min-height:42px;height:auto;font-size:13px;padding:6px 3px;gap:2px;line-height:1.3;border-radius:9px}
+.clients-page .client-tabs select.hg-more{background:var(--panel);color:var(--text);border:1px solid var(--line);font-weight:bold;text-align:center;display:block}
+.clients-page .client-tabs select.hg-more:not(:has(option:checked[value=""])){color:var(--accent);border-color:var(--accent);flex-grow:1.55}
+.clients-page nav.client-tabs{border-bottom:1px solid var(--line);padding-bottom:12px}
+.clients-page .hgops{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.clients-page .hgops details{border-radius:12px;padding:0}
+.clients-page .hgops details[open]{grid-column:1/-1;padding:0 12px 12px}
+.clients-page .hgops summary{list-style:none;display:flex;align-items:center;gap:6px;padding:12px 10px;min-height:56px;font-size:14px;cursor:pointer}
+.hgops summary::-webkit-details-marker{display:none}
+.clients-page .hgops summary b{margin-inline-start:auto}
+.clients-page .hgops summary:after{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 3px}
+.clients-page .hgops details[open] summary:after{transform:rotate(225deg)}
+.clients-page .hgops:has(details[open]){grid-template-columns:minmax(0,1fr)}
+.clients-page div.client-tabs{padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;gap:3px}
+:root .clients-page div.client-tabs .button[aria-pressed=false]{background:transparent;border-color:transparent;color:var(--sub)}
+:root .clients-page div.client-tabs .button[aria-pressed=true]{background:var(--tint)}
+.clients-page .client-list{grid-template-columns:minmax(0,1fr);gap:9px}
+.clients-page .client-record-summary{min-height:56px}
+.clients-page :is(input,select,fieldset,label,textarea,.client-form,.client-card,.client-fields>*){min-width:0;max-width:100%}
+.clients-page .client-form{padding:14px}
+.clients-page .client-fields{grid-template-columns:minmax(0,1fr)}
+.clients-page .client-form .button{white-space:normal}
+}
+@media(max-width:355px){.clients-header .brand>:not(.brand-mark){display:none}.clients-page .clients-content{padding-inline:10px}.clients-page .hgops summary{font-size:13px;padding:10px 7px}.clients-page .clients-heading .primary svg{display:none}}
+@media(max-width:740px){
+.clients-page .hgops details:not([open]){display:block}
+.clients-page .hgops details[open]{gap:0}
+.clients-page nav.client-tabs .hg-more{font-size:13px}
+.clients-page nav.client-tabs .hg-more:not(:has(option:checked[value=""])){flex-grow:1.8}
+}
