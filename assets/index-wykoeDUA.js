@@ -15834,6 +15834,58 @@ if(ids.size&&offset===0){const matches=new Set(data.links.filter(l=>ids.has(l.pr
     const a=Object.entries(x.changes||{}).filter(([k])=>!['id','contactName','contactPhone','ownerPhone'].includes(k));
     if(!a.length)return '—';
     return h('details',null,h('summary',null,tr('التفاصيل','Details')),...a.map(([k,v])=>h('p',{key:k},h('b',null,k+' '),v&&typeof v==='object'&&'before' in v?h('span',{dir:'ltr'},show(v.before)+' → '+show(v.after)):show(v))))};
+  const byProperty=new Map(props.map(r=>[String(r.id),r]));
+  const unitCard=(id)=>{
+    const r=byProperty.get(id);
+    if(!r)return h('p',{key:id},tr('بيانات العقار المرتبط غير متاحة حاليًا','Linked property details are currently unavailable'));
+    const stateLabel=({available:tr('متاح','Available'),reserved:tr('محجوز','Reserved'),sold:tr('مباع','Sold')})[r.status];
+    const attrs=[
+      [tr('النوع','Type'),r.kind],[tr('المساحة','Area'),r.area? r.area+' '+tr('م²','m²'):null],
+      [tr('الدور','Floor'),r.floor],[tr('غرف النوم','Bedrooms'),r.bedrooms],
+      [tr('الحمامات','Bathrooms'),r.bathrooms],[tr('التشطيب','Finishing'),r.finishing],
+      [tr('طريقة الدفع','Payment'),r.paymentTerms]
+    ].filter(([,v])=>v!=null&&v!=='');
+    return h('article',{key:id,className:'hg-linked'},
+      h('div',{className:'hg-price-row'},h('bdi',{dir:'ltr'},r.code||'—'),stateLabel&&h('small',null,stateLabel)),
+      h('strong',{dir:'auto'},r.title||r.kind||tr('عقار','Property')),
+      h('div',{className:'hg-place'},[r.city,r.district].filter(Boolean).join(' · ')),
+      r.price!=null&&r.price!==''&&h('b',{className:'hg-egp'},h('bdi',null,Number.isFinite(+r.price)?Number(r.price).toLocaleString('en-US'):r.price),' ',tr('ج.م','EGP')),
+      h('dl',null,...attrs.map(([k,v])=>h('div',{key:k},h('dt',null,k),h('dd',null,v)))),
+      r.features&&h('p',{dir:'auto'},r.features));
+  };
+  const ownerList=()=>h('div',{className:'hg-owners-list'},
+    h('style',null,`
+    .hg-owners-list{margin-block:16px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);text-align:start}
+    .hg-owners-list .hg-owner-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;position:relative;overflow-wrap:anywhere}
+    .hg-owner-item summary{list-style:none;display:flex;align-items:center;gap:12px;padding:15px;padding-inline-end:100px;cursor:pointer}
+    .hg-owner-item summary::-webkit-details-marker{display:none}
+    .hg-owner-item summary:hover strong,.hg-owner-item[open] summary strong,.hg-price-row bdi{color:var(--accent)}
+    .hg-owner-item summary svg{flex:none;color:var(--accent)}
+    .hg-owner-item[open] summary svg{transform:rotate(180deg)}
+    .hg-owner-item summary>span{display:grid;gap:4px;min-width:0}
+    .hg-owner-item summary small,.hg-linked dt,.hg-place{color:var(--sub);font-size:13px}
+    .hg-owner-item summary bdi{font-size:14px;font-weight:400;justify-self:start}
+    .hg-owner-wrap{position:relative;min-width:0}
+    .hg-owner-wrap>.button{position:absolute;inset-inline-end:12px;top:14px;min-height:38px;padding:6px 12px}
+    .hg-owner-units{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;padding:12px;border-top:1px solid var(--line)}
+    .hg-linked{background:var(--tint);padding:15px;border-radius:11px;display:grid;align-content:start;gap:7px;min-width:0}
+    .hg-linked .hg-price-row{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+    .hg-price-row small{border:1px solid var(--line);border-radius:16px;padding:3px 10px;background:var(--panel)}
+    .hg-linked .hg-egp{font-size:18px}
+    .hg-linked dl{margin:4px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:10px}
+    .hg-linked dd{margin:3px 0 0;font-weight:600}
+    .hg-linked p{white-space:pre-wrap;margin:4px 0;font-size:14px}
+    @media(max-width:520px){.hg-owner-item summary{padding:12px;gap:6px;padding-inline-end:78px}.hg-owner-wrap>.button{inset-inline-end:8px;padding:6px 9px}.hg-owner-units{padding:8px}}
+    `),
+    !owners.length&&!state.loading&&h('p',null,tr('لا توجد نتائج','No results')),
+    ...owners.map(o=>{
+      const ids=[...new Set([...(o.property_ids||[]),...links.filter(l=>o.id!=null&&String(l.owner_id)===String(o.id)).map(l=>l.property_id)].filter(v=>v!=null).map(String))];
+      return h('div',{className:'hg-owner-wrap',key:o.id??o.name},
+        h('details',{className:'hg-owner-item',name:'hg-owner-property-list'},
+          h('summary',null,ico('M6 9l6 6 6-6'),h('span',null,h('strong',{dir:'auto'},o.name),h('bdi',{dir:'ltr'},(o.phones||[]).join(' / ')),h('small',null,tr('العقارات','Properties')+' · '+ids.length))),
+          h('div',{className:'hg-owner-units'},ids.length?ids.map(unitCard):h('p',null,tr('مفيش عقارات مرتبطة بالمالك ده. اضغط «تعديل» لربط عقار.','No linked properties. Choose Edit to link one.')))),
+        button(tr('تعديل','Edit'),()=>openForm(o)));
+    }));
   const reviewOwners=()=>{const old=props.filter(r=>(r.contactName||r.ownerPhone||r.contactPhone)&&!links.some(l=>l.property_id===r.id));
     return !!old.length&&h('details',{className:'hgbox'},h('summary',null,tr('جهات اتصال قديمة للمراجعة','Review previous contacts')+' · '+old.length),h('p',null,tr('تأكد من هوية المالك قبل الحفظ. لو موجود، اربط العقار من تعديل بياناته.','Verify ownership before saving. For an existing owner, edit their linked properties.')),table([tr('العقار','Property'),tr('الاسم','Name'),tr('الرقم','Phone'),''],old.map(r=>[r.code,r.contactName,r.ownerPhone||r.contactPhone,button(tr('مراجعة','Review'),()=>{openForm(null);setForm({name:r.contactName||'',phones:r.ownerPhone||r.contactPhone||'',notes:'',property_ids:[r.id]});setCode(r.code||'')})])))};
   return p.jsxs('section',{className:'panel hg-management',children:[
@@ -15841,7 +15893,7 @@ if(ids.size&&offset===0){const matches=new Set(data.links.filter(l=>ids.has(l.pr
   h('nav',{className:'desk-nav'},...[[tr('الفريق','Team overview'),'staff'],[tr('سجل النشاط','Activity'),'activity'],[tr('متابعة العملاء','Client progress'),'clients'],[tr('الملاك','Owners'),'owners']].map(([label,id])=>h('button',{key:id,'aria-pressed':tab===id,onClick:()=>{if(id==='owners'||id==='staff')setEmployee('');changeTab(id)}},label))),
   (tab==='owners'||tab==='clients')&&input(tr('بحث','Search'),search,x=>{setSearch(x);setOffset(0);},'search'),(tab==='staff'||tab==='activity')&&p.jsxs('div',{className:'hg-mgmt-tabs desk-filters',children:[input(tr('من تاريخ','From'),day,x=>{if(x){setDay(x);if(x>endDay)setEndDay(x);setOffset(0);}},'date'),input(tr('إلى تاريخ','To'),endDay,x=>{if(x){setEndDay(x);if(x<day)setDay(x);setOffset(0);}},'date'),p.jsxs('label',{children:[tr('الموظف','Employee'),p.jsxs('select',{value:employee,onChange:e=>{setEmployee(e.target.value);setOffset(0);},children:[p.jsx('option',{value:'',children:tr('الكل','All')}),...staff.map(x=>p.jsx('option',{value:x.email,children:x.name},x.email))]})]})]}),state.loading&&p.jsx('p',{children:tr('جاري التحميل…','Loading…')}),state.error&&p.jsx('p',{role:'alert',children:tr('تعذر التحميل: ','Unable to load: ')+state.error}),error&&p.jsx('p',{role:'alert',children:error}),
   (tab==='staff'||tab==='activity')&&summaryTools(),tab==='owners'&&!state.loading&&!state.error&&!form&&reviewOwners(),
-  tab==='owners'&&!state.error&&p.jsxs(p.Fragment,{children:[button(tr('إضافة مالك','Add owner'),()=>openForm(null),true),form&&p.jsxs('div',{className:'hg-mgmt-owner',children:[input(tr('اسم المالك','Owner name'),form.name,x=>setForm(f=>({...f,name:x}))),input(tr('الأرقام (افصل بفاصلة)','Phones (comma-separated)'),form.phones,x=>setForm(f=>({...f,phones:x}))),input(tr('ملاحظات','Notes'),form.notes,x=>setForm(f=>({...f,notes:x}))),p.jsx('h3',{children:tr('ربط العقارات','Link properties')}),input(tr('كود أو اسم العقار','Property code or title'),code,setCode,'search'),p.jsx('div',{style:{maxHeight:220,overflow:'auto'},children:props.filter(r=>[r.code,r.title].join(' ').toLowerCase().includes(code.toLowerCase())).map(r=>{const linked=links.find(l=>l.property_id===r.id&&l.owner_id!==form.id);return p.jsxs('label',{style:{display:'block'},children:[p.jsx('input',{type:'checkbox',checked:form.property_ids.includes(r.id),disabled:!!linked,onChange:e=>setForm(f=>({...f,property_ids:e.target.checked?[...f.property_ids,r.id]:f.property_ids.filter(id=>id!==r.id)}))}),r.code||'', ' ',r.title,linked?tr(' (مرتبط)',' (linked)'):'']},r.id);})}),button(tr('حفظ','Save'),save,true,busy||!form.name.trim()||!form.phones.trim()),button(tr('إلغاء','Cancel'),()=>setForm(null),false,busy)]}),table([tr('المالك','Owner'),tr('الأرقام','Phones'),tr('العقارات','Properties'),tr('إجراء','Action')],owners.map(o=>[o.name,(o.phones??[]).join(' / '),(o.property_ids??[]).map(id=>{const r=props.find(x=>x.id===id);return r?p.jsx('span',{style:{display:'block'},children:[r.code||'', ' ',r.title]}):id;}),button(tr('تعديل','Edit'),()=>openForm(o))])),p.jsx('p',{children:tr('الأرقام القديمة في تفاصيل العقارات لم تُنقل تلقائيًا.','Legacy property contact numbers have not been automatically imported.')})]}),
+  tab==='owners'&&!state.error&&p.jsxs(p.Fragment,{children:[button(tr('إضافة مالك','Add owner'),()=>openForm(null),true),form&&p.jsxs('div',{className:'hg-mgmt-owner',children:[input(tr('اسم المالك','Owner name'),form.name,x=>setForm(f=>({...f,name:x}))),input(tr('الأرقام (افصل بفاصلة)','Phones (comma-separated)'),form.phones,x=>setForm(f=>({...f,phones:x}))),input(tr('ملاحظات','Notes'),form.notes,x=>setForm(f=>({...f,notes:x}))),p.jsx('h3',{children:tr('ربط العقارات','Link properties')}),input(tr('كود أو اسم العقار','Property code or title'),code,setCode,'search'),p.jsx('div',{style:{maxHeight:220,overflow:'auto'},children:props.filter(r=>[r.code,r.title].join(' ').toLowerCase().includes(code.toLowerCase())).map(r=>{const linked=links.find(l=>l.property_id===r.id&&l.owner_id!==form.id);return p.jsxs('label',{style:{display:'block'},children:[p.jsx('input',{type:'checkbox',checked:form.property_ids.includes(r.id),disabled:!!linked,onChange:e=>setForm(f=>({...f,property_ids:e.target.checked?[...f.property_ids,r.id]:f.property_ids.filter(id=>id!==r.id)}))}),r.code||'', ' ',r.title,linked?tr(' (مرتبط)',' (linked)'):'']},r.id);})}),button(tr('حفظ','Save'),save,true,busy||!form.name.trim()||!form.phones.trim()),button(tr('إلغاء','Cancel'),()=>setForm(null),false,busy)]}),ownerList(),p.jsx('p',{children:tr('الأرقام القديمة في تفاصيل العقارات لم تُنقل تلقائيًا.','Legacy property contact numbers have not been automatically imported.')})]}),
   tab==='staff'&&!state.loading&&!state.error&&h(d.Fragment,null,
  h('div',{className:'desk-stats'},...[[0,'M3 21h18M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3'],[2,'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 10h6M19 7v6'],[4,'M21 11a9 8 0 0 1-12 8l-6 2 2-5a9 8 0 1 1 16-5M9 11l2 2 4-4'],[5,'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5']].map(([k,path])=>h('div',{key:k},ico(path),h('span',null,k===5?tr('إجمالي العقارات حاليًا','Current inventory'):titles[k]),h('strong',null,sum(keys[k]))))),
  h('div',{className:'desk-board'},h('div',{className:'desk-caption'},h('h2',null,tr('أداء الفريق','Team performance')),h('small',null,tr('اضغط على الاسم لعرض النشاط','Select a name to view activity'))),
