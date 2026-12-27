@@ -1050,7 +1050,7 @@ function ClientThemeButton({ theme, toggleTheme, translate }) {
 
 const projectKinds = ["شقة","دوبلكس","فيلا","تاون هاوس","أرض","محل","مكتب","عمارة","بيت","روف","أخرى"];
 function matchPrice(property) {
-  return property.price ?? property.cashPrice ?? null;
+  return property.price ?? property.cashPrice ?? property.installmentPrice ?? null;
 }
 function matchingProperties(client, properties) {
   return properties.filter(property => {
@@ -1063,22 +1063,117 @@ function matchingProperties(client, properties) {
       && (!client.max_budget || (price !== null && price <= client.max_budget));
   }).sort((a,b) => (matchPrice(a) ?? Infinity) - (matchPrice(b) ?? Infinity) || b.area - a.area);
 }
+const hgEl=m.createElement;
+function hgText(ar,en){return document.documentElement.lang.startsWith('ar')?ar:en}
+function HgDialog({title,close,busy,wide,children}){
+  const ref=m.useRef(null), H=hgEl;
+  m.useEffect(()=>{
+    const el=ref.current;
+    el.showModal();
+    return ()=>el.close();
+  },[]);
+  return H('dialog',{ref,className:'hgPeek'+(wide?' wide':''),'aria-label':title,
+    onCancel:e=>{e.preventDefault();if(!busy)close()}},
+    H('header',null,H('strong',null,title),H('button',{type:'button',disabled:busy,onClick:close,'aria-label':hgText('إغلاق','Close')},'×')),
+    H('section',null,children));
+}
+function ClientDelete({client,onDeleted}){
+  const H=hgEl,T=hgText,[open,show]=m.useState(false),[busy,wait]=m.useState(false),[error,fail]=m.useState('');
+  const title=T('حذف العميل','Delete client');
+  async function remove(){
+    if(busy||!client.id)return;
+    wait(true);fail('');
+    try{
+      const {data,error}=await u.from('housegate_clients').delete().eq('id',client.id).eq('assignee_email',client.assignee_email).select('id').single();
+      if(error||data?.id!==client.id)throw error;
+      show(false);onDeleted(client.id);
+    }catch(err){
+      fail(err?.code==='23503'?T('في سجلات مرتبطة بالعميل بتمنع حذفه.','Linked records prevent deletion.'):
+        T('تعذر تأكيد الحذف. حدّث الصفحة وراجع صلاحياتك والاتصال.','Could not confirm deletion. Refresh and check access and connection.'));
+    }finally{wait(false)}
+  }
+  return H(m.Fragment,null,H('button',{type:'button',className:'button secondary hgDanger',onClick:()=>{fail('');show(true)}},title),
+    open&&H(HgDialog,{title,busy,close:()=>show(false)},
+      H('div',{className:'hgConfirm'},H('strong',{dir:'auto'},client.name),H('bdi',null,client.phone),
+      H('p',null,T('متأكد إنك عايز تحذف العميل ده نهائيًا؟ مش هتقدر ترجع بياناته من هنا.','Permanently delete this client? This cannot be undone here.')),
+      error&&H('p',{role:'alert'},error),
+      H('div',{className:'hgTools'},H('button',{type:'button',className:'button secondary',disabled:busy,onClick:()=>show(false)},T('إلغاء','Cancel')),
+      H('button',{type:'button',className:'button hgRemove',disabled:busy,onClick:remove},busy?T('جاري الحذف…','Deleting…'):T('تأكيد الحذف','Confirm deletion'))))));
+}
+function MatchList({matches,t}){
+  const H=hgEl,T=hgText,[ids,set]=m.useState([]),[view,open]=m.useState(null);
+  const chosen=matches.filter(p=>ids.includes(p.id)), compare=view==='compare';
+  const units=compare?chosen:matches.filter(p=>p===view);
+  const money=n=>n==null||n===''?null:Number(n).toLocaleString('en-US')+' '+T('ج.م','EGP');
+  const place=p=>[p.city,p.district].filter(Boolean).map(x=>t(x)).join(' · ');
+  const rows=[
+    [T('الموقع','Location'),place],[T('النوع','Type'),p=>p.kind&&t(p.kind)],
+    [T('السعر','Price'),p=>money(p.price)],[T('الكاش','Cash'),p=>money(p.cashPrice)],
+    [T('التقسيط','Installments'),p=>money(p.installmentPrice)],
+    [T('الأنظمة','Plans'),p=>p.installmentPlans?.map(a=>a.months+T(' شهر • ',' months • ')+money(a.price)).join('\n')],
+    [T('السداد','Payment'),p=>p.paymentTerms],[T('الصيانة','Service fees'),p=>money(p.serviceFees)],
+    [T('المساحة','Area'),p=>p.area&&p.area+T(' م²',' m²')],
+    [T('غرف النوم','Bedrooms'),p=>p.bedrooms],[T('الحمامات','Bathrooms'),p=>p.bathrooms],
+    [T('الدور','Floor'),p=>p.floor],[T('التشطيب','Finishing'),p=>p.finishing],
+    [T('المميزات','Features'),p=>Array.isArray(p.features)?p.features.join(' • '):p.features],
+    [T('ملاحظات','Notes'),p=>p.notes],
+    [T('الصور','Photos'),p=>/^https:\/\//i.test(p.driveUrl||'')?H('a',{href:p.driveUrl,target:'_blank',rel:'noopener noreferrer'},T('فتح الصور','View photos')):null]
+  ];
+  const action=T('مقارنة','Compare');
+  return H('div',{className:'hgMatches'},
+    H('div',{className:'hgTools'},H('button',{type:'button',className:'button primary',disabled:chosen.length<2,onClick:()=>open('compare')},action+' ('+chosen.length+')'),
+      chosen.length?H('button',{type:'button',className:'button secondary',onClick:()=>set([])},T('مسح الاختيار','Clear selection')):H('small',null,T('اختار عقارين أو أكتر','Select two or more'))),
+    ...matches.map(p=>H('div',{className:'hgOption',key:p.id},
+      H('label',null,H('input',{type:'checkbox','aria-label':action+' '+(p.code||p.title),checked:ids.includes(p.id),onChange:()=>set(old=>old.includes(p.id)?old.filter(x=>x!==p.id):[...old,p.id])})),
+      H('button',{type:'button',onClick:()=>open(p)},H('strong',{dir:'auto'},p.title),H('bdi',null,p.code),
+        H('span',null,[place(p),p.kind&&t(p.kind),p.area&&p.area+T(' م²',' m²')].filter(Boolean).join(' · ')),
+        H('b',null,money(matchPrice(p))||'—'),H('small',null,T('عرض التفاصيل','View details'))))),
+    units.length>0&&H(HgDialog,{title:compare?T('مقارنة العقارات','Compare properties'):T('تفاصيل العقار','Property details'),wide:compare,close:()=>open(null)},
+      H('table',null,H('thead',null,H('tr',null,H('th',null,T('العقار','Property')),...units.map(p=>H('th',{key:p.id,scope:'col'},H('bdi',null,p.code),H('div',{dir:'auto'},p.title))))),
+        H('tbody',null,...rows.map(([label,get])=>{
+          const values=units.map(get);
+          return values.some(x=>x!=null&&x!=='')?H('tr',{key:label},H('th',{scope:'row'},label),...values.map((x,i)=>H('td',{key:units[i].id},x==null||x===''?'—':x))):null;
+        })))));
+}
+const hgStyle=document.createElement('style');
+hgStyle.textContent=`
+.hgTools,.hgOption,.hgPeek header{display:flex;align-items:center;gap:10px}
+.hgTools{flex-wrap:wrap;padding:10px 0}
+.hgTools button:disabled{opacity:.5;cursor:default}
+.hgOption{gap:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;margin-block:8px}
+.hgOption:hover,.hgOption:has(:checked){border-color:var(--accent);background:var(--tint)}
+.hgOption label{display:grid;place-items:center;min-width:44px;align-self:stretch;cursor:pointer}
+.hgOption input[type=checkbox]{width:19px;height:19px;min-height:0;padding:0;margin:0;accent-color:var(--accent);cursor:pointer;appearance:auto}
+.hgOption button,.hgPeek header button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.hgOption button{display:flex;flex:1;min-width:0;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px;text-align:start;padding:12px;padding-inline-start:0;overflow-wrap:anywhere}
+.hgOption span{width:100%;color:var(--sub);font-size:.9em}
+.hgOption b,.hgOption small,.hgPeek a{color:var(--accent)}
+dialog.hgPeek{margin:auto;position:fixed;inset:0;width:min(450px,94vw);max-width:94vw;max-height:88dvh;background:var(--panel);color:var(--text);padding:0;border:none;border-radius:18px;box-shadow:0 16px 70px #0004;overflow:hidden}
+dialog.hgPeek.wide{width:min(960px,95vw)}
+.hgPeek::backdrop{background:#071923aa}
+.hgPeek header{background:#10313c;color:white;justify-content:space-between;padding:8px 16px}
+.hgPeek header button{font-size:25px;width:42px;height:42px}
+.hgPeek section{overflow:auto;max-height:calc(88dvh - 60px);overscroll-behavior:contain;padding:0}
+.hgPeek table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.6}
+.hgPeek th,.hgPeek td{text-align:start;vertical-align:top;padding:12px;border-block-end:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere;background:var(--panel)}
+.hgPeek th:first-child{width:92px;min-width:82px;background:var(--tint);position:sticky;inset-inline-start:0;z-index:1}
+.hgPeek thead th{position:sticky;top:0;z-index:2;color:var(--accent)}
+.hgPeek thead th:first-child{z-index:3}
+.hgPeek.wide td{min-width:clamp(122px,32vw,205px)}
+.hgConfirm{padding:18px}.hgConfirm bdi{display:block}
+.button.hgDanger,.hgConfirm [role=alert]{color:light-dark(#ac2929,#ff9898)}
+.button.hgRemove{color:white;background:#ad3030}
+`;
+document.head.append(hgStyle);
+
 function ClientMatches({client, inventory, translate:t}) {
   const configured = client.preferred_city || client.preferred_district || client.preferred_kind || client.min_area || client.max_budget;
   const matches = configured && inventory.properties ? matchingProperties(client, inventory.properties) : [];
-  const currency = new Intl.NumberFormat(document.documentElement.lang === "ar" ? "ar-EG" : "en-EG");
   let content = !configured ? t("سجّل مواصفات العميل عشان تظهر العقارات المناسبة.")
     : inventory.error ? t("تعذّر تحميل العقارات المتاحة.")
     : !inventory.properties ? t("جاري التحميل…")
     : !matches.length ? t("مفيش عقارات متاحة مطابقة للمواصفات.")
-    : v.jsx("ul",{className:"client-property-matches",children:matches.map(property => v.jsxs("li",{
-        children:[
-          v.jsx("strong",{dir:"auto",children:property.title}),
-          v.jsx("bdi",{children:property.code}),
-          v.jsx("span",{dir:"auto",children:[t(property.city)," · ",t(property.district)," · ",t(property.kind)," · ",property.area," ",t("م²")]}),
-          v.jsx("span",{children:matchPrice(property) == null ? "—" : currency.format(matchPrice(property))+" "+t("ج.م")}),
-        ],
-      },property.id))});
+    : v.jsx(MatchList,{matches,t});
   return v.jsxs("details",{className:"workspace-fold",children:[v.jsx("summary",{children:t("عقارات مناسبة")}),content]});
 }
 function positivePreference(field, max) {
@@ -1128,7 +1223,7 @@ function ClientFollowup({client,translate,onSaved}) {
   return v.jsxs('div',{className:'client-followup',children:[v.jsx('button',{type:'button',className:'button secondary',onClick:()=>setOpen(x=>!x),children:tr('تسجيل متابعة / السجل','Record follow-up / history')}),open&&v.jsxs('div',{style:{display:'grid',gap:8,marginTop:8},children:[v.jsxs('label',{children:[tr('نتيجة المتابعة','Outcome'),v.jsx('select',{value:outcome,onChange:e=>setOutcome(e.target.value),children:outcomes.map(([key,label])=>v.jsx('option',{value:key,children:label},key))})]}),v.jsxs('label',{children:[tr('المتابعة القادمة','Next follow-up'),v.jsx('input',{type:'date',min:followUpDate.format(new Date()),value:next,onChange:e=>setNext(e.target.value)})]}),v.jsxs('label',{children:[tr('ملاحظات','Notes'),v.jsx('textarea',{value:notes,maxLength:2000,onChange:e=>setNotes(e.target.value)})]}),v.jsx('button',{type:'button',className:'button primary',disabled:busy||(!next&&!['sold','not_interested'].includes(outcome)),onClick:submit,children:busy?tr('جاري الحفظ','Saving'):tr('حفظ المتابعة','Save follow-up')}),error&&v.jsx('p',{role:'alert',children:error}),v.jsx('h4',{children:tr('سجل المتابعات','Follow-up history')}),...rows.map(r=>v.jsxs('div',{style:{borderTop:'1px solid currentColor',paddingTop:8},children:[v.jsx('strong',{children:r.actor_name}), ' · ',new Date(r.occurred_at).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'Africa/Cairo'}),' · ',outcomes.find(([k])=>k===r.outcome)?.[1]||r.outcome,v.jsx('p',{children:r.notes||''})]},r.id))]})]});
 }
 
-function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit, onSaved }) {
+function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit, onSaved, onDeleted }) {
   const [expanded, setExpanded] = m.useState(false);
   const {
     name,
@@ -1212,6 +1307,7 @@ function ClientRecord({ client, inventory, assignee, dateFormat, translate, edit
                   onClick: () => edit(client),
                   children: translate("تعديل"),
                 }),
+                v.jsx(ClientDelete,{client,onDeleted}),
               ],
             }),
             request && v.jsx("p", { dir: "auto", children: request }),
@@ -1784,6 +1880,10 @@ function P({ user: e, members: a, initialLanguage: s, back: f, signOut: p, inven
                             dateFormat: K,
                             translate: _,
                             edit: q,
+                            onDeleted:id=>{
+                              C(prev=>prev&&({...prev,clients:prev.clients.filter(c=>c.id!==id)}));
+                              tickCRM(n=>n+1);
+                            },
                             onSaved:updated=>C(prev=>prev&&({...prev,clients:prev.clients.map(c=>c.id===updated.id?{...c,...updated}:c)})),
                           },
                           client.id,
