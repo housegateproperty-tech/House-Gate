@@ -1129,7 +1129,15 @@ function MatchList({matches,t}){
         H('span',null,[place(p),p.kind&&t(p.kind),p.area&&p.area+T(' م²',' m²')].filter(Boolean).join(' · ')),
         H('b',null,money(matchPrice(p))||'—'),H('small',null,T('عرض التفاصيل','View details'))))),
     units.length>0&&H(HgDialog,{title:compare?T('مقارنة العقارات','Compare properties'):T('تفاصيل العقار','Property details'),wide:compare,close:()=>open(null)},
-      H('table',null,H('thead',null,H('tr',null,H('th',null,T('العقار','Property')),...units.map(p=>H('th',{key:p.id,scope:'col'},H('bdi',null,p.code),H('div',{dir:'auto'},p.title))))),
+      !compare ? H('div',{className:'hgUnit'},
+        H('div',{className:'hgUnitTitle'},H('bdi',null,view.code),H('strong',{dir:'auto'},view.title)),
+        ...rows.map(([label,get])=>{
+          const value=get(view);
+          if(value==null||value==='')return null;
+          return H('div',{className:'hgUnitRow',key:label},
+            H('span',null,label),H('div',null,H('bdi',null,value)));
+        })
+      ) : H('table',null,H('thead',null,H('tr',null,H('th',null,T('العقار','Property')),...units.map(p=>H('th',{key:p.id,scope:'col'},H('bdi',null,p.code),H('div',{dir:'auto'},p.title))))),
         H('tbody',null,...rows.map(([label,get])=>{
           const values=units.map(get);
           return values.some(x=>x!=null&&x!=='')?H('tr',{key:label},H('th',{scope:'row'},label),...values.map((x,i)=>H('td',{key:units[i].id},x==null||x===''?'—':x))):null;
@@ -1154,7 +1162,17 @@ dialog.hgPeek.wide{width:min(960px,95vw)}
 .hgPeek header{background:#10313c;color:white;justify-content:space-between;padding:8px 16px}
 .hgPeek header button{font-size:25px;width:42px;height:42px}
 .hgPeek section{overflow:auto;max-height:calc(88dvh - 60px);overscroll-behavior:contain;padding:0}
-.hgPeek table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.6}
+dialog.hgPeek .hgUnit{display:block;width:100%;min-width:0;text-align:start;white-space:normal;overflow-wrap:anywhere}
+.hgUnitTitle{display:grid;gap:4px;padding:16px;background:var(--tint);border-bottom:1px solid var(--line)}
+.hgUnitTitle bdi{color:var(--accent);font-size:14px;font-weight:700}
+.hgUnitTitle strong{font-size:17px;line-height:1.55}
+.hgUnitRow{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:12px;align-items:baseline;padding:11px 16px;font-size:14px;line-height:1.6}
+.hgUnitRow+.hgUnitRow{border-top:1px solid var(--line)}
+.hgUnitRow>span{color:var(--sub)}
+.hgUnitRow>div{text-align:end;font-weight:600;white-space:pre-line;min-width:0}
+.hgUnitRow bdi{white-space:pre-line;overflow-wrap:anywhere}
+.hgUnitRow a{display:inline-block;text-decoration:underline}
+.hgPeek table{min-width:0;width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:1.6}
 .hgPeek th,.hgPeek td{text-align:start;vertical-align:top;padding:12px;border-block-end:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere;background:var(--panel)}
 .hgPeek th:first-child{width:92px;min-width:82px;background:var(--tint);position:sticky;inset-inline-start:0;z-index:1}
 .hgPeek thead th{position:sticky;top:0;z-index:2;color:var(--accent)}
